@@ -896,6 +896,33 @@ body:has(#home.active) main{padding-top:0!important}
 .sk-bd.fut{background:var(--fut-frame) center/cover no-repeat;border-color:#2a5a7a}
 body .board-shell.sk-fut:not(.fullscreen){background:var(--fut-frame) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:flow-root}
 body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
+.framePatrol{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none}
+.sk-fut:not(.fullscreen) .framePatrol{display:block}
+.framePatrol svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #010a1d)}
+.framePatrol .scout{position:absolute;top:.45%;left:6%;width:14%;height:7.9%;animation:scoutRoute 16s ease-in-out infinite}
+@keyframes scoutRoute{
+  0%,100%{transform:translate(0,7%)}
+  23%,28%{transform:translate(213%,0)}
+  49%,54%{transform:translate(528%,8%)}
+  78%,82%{transform:translate(305%,1%)}
+}
+.scout svg{animation:hoverJet 2.3s ease-in-out infinite alternate}
+@keyframes hoverJet{to{transform:translateY(6%) rotate(3deg)}}
+.scout .fan{transform-box:fill-box;transform-origin:center;animation:fanSpin 1s linear infinite}
+@keyframes fanSpin{to{transform:rotate(360deg)}}
+.framePatrol .rover{position:absolute;bottom:.6%;left:8%;width:10%;height:9%;animation:roverRoute 23s linear -6s infinite}
+@keyframes roverRoute{
+  0%,100%{transform:translateX(0)}
+  20%,25%{transform:translateX(320%)}
+  45%,51%{transform:translateX(740%)}
+  71%,78%{transform:translateX(420%)}
+}
+.rover .visor{animation:survey 3s ease-in-out infinite alternate}
+@keyframes survey{0%,12%{transform:translateX(-7px)}88%,100%{transform:translateX(7px)}}
+.framePatrol .beacon{position:absolute;top:12%;left:4.5%;height:9%;width:.55%;background:linear-gradient(transparent,#00cbff,#fff,#00cbff,transparent);filter:drop-shadow(0 0 3px #0cf);animation:railPulse 8s ease-in-out infinite alternate}
+.framePatrol .beacon:last-child{left:auto;right:4.5%;animation-delay:-6s}
+@keyframes railPulse{to{transform:translateY(740%)}}
+@media(prefers-reduced-motion:reduce){.framePatrol *{animation:none!important}.framePatrol .beacon{display:none}}
 
 #promotionPicker{box-sizing:border-box;width:min(94vw,380px);margin:auto;padding:15px;border:1px solid #668caf;border-radius:20px;color:#eff7ff;background:linear-gradient(145deg,#192e46,#080e1b);box-shadow:0 14px 55px #000b}
 #promotionPicker::backdrop{background:#04091280}
@@ -944,6 +971,51 @@ body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
         <div class="cap" id="topCap"></div>
         <div class="board-shell">
           <canvas id="boardCanvas" width="640" height="640" aria-label="Bàn cờ vua Canvas"></canvas>
+          <div class="framePatrol" aria-hidden="true">
+            <div class="scout">
+              <svg viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="patrolMetal" x2="0" y2="1">
+                    <stop stop-color="#fff"/><stop offset=".43" stop-color="#91b5d6"/>
+                    <stop offset=".5" stop-color="#47627f"/><stop offset="1" stop-color="#15263f"/>
+                  </linearGradient>
+                  <linearGradient id="jetFlame" x2="0" y2="1">
+                    <stop stop-color="white"/><stop offset=".32" stop-color="#25faff"/><stop offset="1" stop-color="#069cff" stop-opacity="0"/>
+                  </linearGradient>
+                  <g id="patrolFan">
+                    <path fill="url(#jetFlame)" d="M-10 15H10L0 48Z"/>
+                    <circle r="21" fill="#08162d" stroke="url(#patrolMetal)" stroke-width="6"/>
+                    <circle r="16" fill="none" stroke="#52edff" stroke-width="2"/>
+                    <path class="fan" fill="#9ddfff" d="M0 0L-4-13H4L0 0L13-4V4L0 0L4 13H-4L0 0L-13 4V-4Z"/>
+                    <circle r="5" fill="#e6ffff"/>
+                  </g>
+                </defs>
+                <path fill="url(#patrolMetal)" stroke="#05112d" stroke-width="3" d="M15 22L47 13H73L105 22V40L72 36H48L15 40Z"/>
+                <use href="#patrolFan" x="25" y="26"/><use href="#patrolFan" x="95" y="26"/>
+                <path fill="url(#patrolMetal)" stroke="#071833" stroke-width="3" d="M38 31L48 13H72L82 31L73 53H47Z"/>
+                <path fill="#fff" d="M48 17H72L65 26H55Z"/>
+                <circle cx="60" cy="39" r="13" fill="#051429" stroke="#4688be" stroke-width="2"/>
+                <circle cx="60" cy="39" r="8" fill="#00eaff"/><circle cx="59" cy="38" r="4" fill="white"/>
+              </svg>
+            </div>
+            <div class="rover">
+              <svg viewBox="0 0 84 78" xmlns="http://www.w3.org/2000/svg">
+                <g stroke="#06152a" stroke-width="3" fill="url(#patrolMetal)">
+                  <path d="M42 19V5"/><circle cx="42" cy="6" r="5" fill="#ffb73e"/>
+                  <rect x="15" y="38" width="54" height="31" rx="9"/>
+                  <rect x="5" y="44" width="15" height="28" rx="6"/>
+                  <rect x="64" y="44" width="15" height="28" rx="6"/>
+                  <rect x="10" y="13" width="64" height="36" rx="13"/>
+                  <rect x="17" y="21" width="50" height="21" rx="9" fill="#061935"/>
+                  <rect x="16" y="63" width="52" height="12" rx="6" fill="#24344b"/>
+                </g>
+                <g class="visor" fill="#64ffff"><rect x="28" y="25" width="8" height="12" rx="4"/><rect x="48" y="25" width="8" height="12" rx="4"/></g>
+                <path stroke="#ffd377" stroke-width="4" d="M32 55H52"/>
+                <path stroke="#a5daff" stroke-width="5" stroke-dasharray="5 5" d="M20 69H65"/>
+              </svg>
+            </div>
+            <i class="beacon"></i><i class="beacon"></i>
+          </div>
         </div>
         <!-- CHỈ HIỆN VỚI QUẢN TRỊ VIÊN -->
         <div id="evalRow" class="eval-row" hidden="">
