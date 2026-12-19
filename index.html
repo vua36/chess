@@ -906,6 +906,15 @@ body .board-shell.sk-fut.fullscreen #boardCanvas{background:var(--fut-frame) cen
 @keyframes mechStep{0%,100%{transform:translate(-4px,0)}25%{transform:translate(0,-8px)}50%{transform:translate(4px,0)}}
 @keyframes mechBob{to{transform:translateY(3px)}}
 .reefLife{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+body .board-shell.primal:not(.fullscreen){
+  background:#301910 url(primal/board.webp) center/100% 100% no-repeat!important;
+  display:flow-root;border:0!important;padding:0!important;border-radius:5%!important;
+  box-shadow:0 0 0 1px #a56029,0 8px 28px #70180080!important;
+}
+body .board-shell.primal:not(.fullscreen) #boardCanvas{width:73.4%;margin:13.4% 13.3% 13.2%}
+body .board-shell.primal.fullscreen #boardCanvas{background:url(primal/board.webp) 50% 50.4%/136.24% 136.24%}
+#caldera{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
+.primal #caldera{display:block}
 body .board-shell.atlantis:not(.fullscreen){
   background:#07394a url(atlantis/reef.webp) center/100% 100% no-repeat!important;
   display:flow-root;border:0!important;padding:0!important;border-radius:5%!important;
@@ -1084,6 +1093,7 @@ body .board-shell.fullscreen #shrinkBoard{
         <div class="playerbar"><strong id="topName">Đối thủ · Bot</strong><span id="topClock">∞</span></div>
         <div class="cap" id="topCap"></div>
         <div class="board-shell">
+          <canvas id="caldera" aria-hidden="true"></canvas>
           <canvas id="boardCanvas" width="640" height="640" aria-label="Bàn cờ vua Canvas"></canvas>
           <div class="reefLife" aria-hidden="true">
             <i class="swimmer clown"></i><i class="swimmer clown fry"></i>
@@ -1809,7 +1819,10 @@ function moveSound(mv, duration){
       sfxHit(land,f,capture ? .39:.3,.073,{low:capture?105:f*.17,n:.88});
       if(castle) sfxHit(land+.098,755,.33,.075,{low:124});
     }
-    if(notes){
+    if(notes && (boardSkin==="primal" || pieceSkin==="primal")){
+      for(const dt of [.035,.076,.093])sfxHit(land+dt,1560,.13,.032,{n:1.65});
+      sfxTone(land+.12,notes[0],.12,.18);
+    }else if(notes){
       notes.forEach((hz,i)=>{
         const at=land+i*.084;
         sfxTone(at,hz,.116,.51);
@@ -1943,6 +1956,7 @@ const PIECE_SKINS = {
 };
 // Các bộ sưu tập dùng chung mã để có thể phối bàn và quân độc lập.
 const worlds={
+  primal:{name:"Tiền sử",army:"Vương quốc khủng long",desc:"Đá hóa thạch · núi lửa phun trào",style:"Xương cổ và hắc thạch · trứng nở khi phong cấp",light:"#edbe85",dark:"#433028",rim:"#401e0d",gold:"#ffca7e",ink:"#261818",gem:"#ff6421",spark:"#ffbc4f"},
   atlantis:{name:"Atlantis",army:"Triều đình biển sâu",desc:"San hô và cổ vật · chuông ngọc trai",style:"Ngà, hắc ngọc và đinh ba vàng",light:"#ede2c7",dark:"#114858",rim:"#06394a",gold:"#ffdb99",ink:"#092838",gem:"#15c2cc",spark:"#96ffff"},
   sakura:{name:"Vườn anh đào",army:"Võ sĩ hoa đào",desc:"Cánh hoa bay · tiếng đàn gảy",style:"Mái chùa, mũ giáp và sơn mài đỏ",light:"#ffe3da",dark:"#a35770",rim:"#56213c",gold:"#ffbfad",ink:"#44132b",gem:"#ff476e",spark:"#ff94b7"},
   magma:{name:"Miệng núi lửa",army:"Kỵ sĩ dung nham",desc:"Đá nứt, tàn lửa · trống trận",style:"Giáp gai đá đen và lõi lửa",light:"#edb589",dark:"#613734",rim:"#381b22",gold:"#ffad52",ink:"#291324",gem:"#ff5215",spark:"#ffbc38"},
@@ -1955,6 +1969,7 @@ for(const [id,w] of Object.entries(worlds)){
   PIECE_SKINS[id]={name:w.army,desc:w.style};
 }
 const motifs={
+  primal:"M-5 3L0-11 6-1 2 9Z",
   sakura:"M0 1C-14-5-7-15 0-10C7-15 14-5 0 1",
   magma:"M0-13L6 0L-2 11L-5 1Z",
   atlantis:"M0-10A10 10 0 1 0 .01-10Z",
@@ -2092,6 +2107,25 @@ const crests={
   }
 };
 // Hai hàng ngà và hắc ngọc, theo thứ tự vua, hậu, xe, tượng, mã, tốt.
+const fossilImage=new Image(), dinosaurSheet=new Image(), volcano=new Image();
+const dinosaurCells={
+  k:[[56,41,223,464],[56,520,222,451],.90],
+  q:[[297,93,236,412],[297,562,236,409],.86],
+  r:[[540,166,233,339],[540,625,233,346],.77],
+  b:[[786,107,218,398],[786,571,218,400],.82],
+  n:[[1024,160,237,345],[1024,621,237,350],.79],
+  p:[[1273,231,207,274],[1273,696,207,275],.66]
+};
+function loadPrimal(){
+  if(dinosaurSheet.src)return;
+  dinosaurSheet.onload=fossilImage.onload=()=>{
+    drawBoardCanvas();
+    renderCaptured();
+    if($("skins").classList.contains("active"))renderSkins();
+  };
+  dinosaurSheet.src="primal/army.webp";
+  fossilImage.src="primal/board.webp";
+}
 const courtSheet=new Image(), reefImage=new Image();
 const courtCells={
   k:[[25,5,215,494],[25,517,215,482],.89],
@@ -2111,29 +2145,32 @@ function loadAtlantis(){
   courtSheet.src="atlantis/court.webp";
   reefImage.src="atlantis/reef.webp";
 }
-function courtSprite(color,type,size){
-  loadAtlantis();
-  if(!courtSheet.naturalWidth)return pieceSpriteFallback(color,type,size);
-  const key="atlantis-"+color+type+size;
+function atlasSprite(id,color,type,size){
+  const primal=id==="primal";
+  if(primal)loadPrimal();else loadAtlantis();
+  const sheet=primal?dinosaurSheet:courtSheet;
+  if(!sheet.naturalWidth)return pieceSpriteFallback(color,type,size);
+  const key=id+"-"+color+type+size;
   if(spriteCache[key])return spriteCache[key];
-  const cell=courtCells[type], [sx,sy,sw,sh]=cell[color==="w"?0:1];
+  const cell=(primal?dinosaurCells:courtCells)[type], [sx,sy,sw,sh]=cell[color==="w"?0:1];
   const art=document.createElement("canvas");art.width=art.height=size;
   const g=art.getContext("2d"), h=size*cell[2], w=Math.min(size*.86,h*sw/sh*1.19);
   const x=(size-w)/2,y=size*(type==="p" ? .87:.935)-h;
   g.imageSmoothingQuality="high";
-  const stamp=(dx,dy)=>g.drawImage(courtSheet,sx,sy,sw,sh,x+dx,y+dy,w,h);
-  const edge=Math.max(.65,size*.014);
+  const stamp=(dx,dy)=>g.drawImage(sheet,sx,sy,sw,sh,x+dx,y+dy,w,h);
+  const edge=primal?Math.max(1,size*.022):Math.max(.65,size*.014);
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])stamp(a*edge,b*edge);
   g.globalCompositeOperation="source-in";
   g.fillStyle=color==="w"?"#392212de":"#ffdf9fda";
   g.fillRect(0,0,size,size);
   g.globalCompositeOperation="source-over";
+  if(primal && color==="w")g.filter="brightness(1.32) saturate(.61)";
   stamp(0,0);
   sharpenCrystal(g,size);
   return spriteCache[key]=art;
 }
 function artisanPiece(id,color,type,size){
-  if(id==="atlantis")return courtSprite(color,type,size);
+  if(id==="primal" || id==="atlantis")return atlasSprite(id,color,type,size);
   const key=[id,color,type,size].join("-");
   if(spriteCache[key])return spriteCache[key];
   const w=worlds[id], white=color==="w", pawn=type==="p";
@@ -2208,6 +2245,9 @@ function worldSound(id,t,pitch,capture){
   const power=capture?1.1:1, f=pitch/950;
   if(capture)sfxHit(t,490,.165,.065,{low:111});
   switch(id){
+    case "primal":
+      sfxHit(t,425*f,.29*power,.081,{low:92,n:1.14});
+      sfxHit(t+.026,920*f,.085,.034,{low:170});break;
     case "atlantis":
       sfxHit(t,520*f,.22*power,.058,{low:139,n:.5});
       sfxTone(t+.014,659*f,.095,.22);
@@ -2243,7 +2283,7 @@ function paintTrail(id,a,t,p1,p2,size){
   }
   ctx.globalAlpha=1;
   ctx.translate(x,Math.max(.5,y-lift*(a.piece.type==="n" ? .23:.095)));
-  const tilt={sakura:.095,magma:-.072,tide:.11,atlantis:.06,nova:0,nile:.045}[id];
+  const tilt={primal:.065,sakura:.095,magma:-.072,tide:.11,atlantis:.06,nova:0,nile:.045}[id];
   ctx.rotate(tilt*Math.sin(t*2*Math.PI));
   const zoom=1+lift*Math.min(1,2*y-1)*(id==="nova" ? .13:.055);
   ctx.scale(zoom,zoom);
@@ -2302,16 +2342,17 @@ function applyBoardSkinCss(){
   else { r.setProperty("--sq-l", s.light); r.setProperty("--sq-d", s.dark); }
   const frame=document.querySelector(".board-shell");
   if(frame){
-    const surround=boardSkin==="atlantis" ? "url(atlantis/depths.webp)" :
+    const surround=boardSkin==="primal" ? "url(primal/mountain.webp)" : boardSkin==="atlantis" ? "url(atlantis/depths.webp)" :
       boardSkin==="future" ? "var(--fut-frame)" :
       worlds[boardSkin] ? "linear-gradient(#07122a77,#07122a77),url("+landscape(boardSkin,480,6).toDataURL()+")" :
       "linear-gradient(145deg,"+s.dark+","+s.light+" 50%,"+s.dark+")";
     frame.style.setProperty("--ocean-bg",surround);
+    frame.classList.toggle("primal",boardSkin==="primal");
     frame.classList.toggle("atlantis",boardSkin==="atlantis");
-    frame.classList.toggle("artBoard",!!worlds[boardSkin] && boardSkin!=="atlantis");
+    frame.classList.toggle("artBoard",!!worlds[boardSkin] && boardSkin!=="atlantis" && boardSkin!=="primal");
     frame.style.setProperty("--trim",s.gold || "");
     frame.style.setProperty("--rim",s.rim || "");
-    frame.style.setProperty("--inlay",worlds[boardSkin] && boardSkin!=="atlantis"?inlay(boardSkin):"none");
+    frame.style.setProperty("--inlay",worlds[boardSkin] && boardSkin!=="atlantis" && boardSkin!=="primal"?inlay(boardSkin):"none");
   }
   const sh = document.querySelector(".board-shell"); if(sh) sh.classList.toggle("sk-fut", !!s.frame);
 }
@@ -2410,6 +2451,7 @@ function skinPieceSprite(skin, color, type, size){
 const skinSpriteAny = (skin, color, type, size) => skinPieceSprite(skin, color, type, size) || skinBaseSprite(color, type, size);
 
 function skinBoardPreview(id){
+  if(id==="primal")return '<img alt="Tiền sử" class="sk-bd" src="primal/board.webp">';
   if(id==="atlantis")return '<img alt="Atlantis" class="sk-bd" src="atlantis/reef.webp">';
   if(worlds[id])return '<img alt="" class="sk-bd" src="'+landscape(id,176,4).toDataURL()+'">';
   const s = BOARD_SKINS[id]; if(s.frame) return '<div class="sk-bd fut"></div>'; let h = '<div class="sk-bd">';
@@ -2438,6 +2480,7 @@ function skinEquip(kind, id){
     if(part==="board"){boardSkin=id;applyBoardSkinCss()}else pieceSkin=id;
     try{localStorage.setItem(SKIN_LS[part],id)}catch(e){}
   }
+  if(id==="primal")loadPrimal();
   if(id==="atlantis")loadAtlantis();
   if(kind==="set" || worlds[id])previewCollectionSound(id);
   try{ render(); renderCaptured(); }catch(e){}
@@ -2466,6 +2509,8 @@ function showCollections(body){
     const g=card.querySelector("canvas").getContext("2d");
     if(id==="future")
       g.canvas.style.background="var(--fut-frame) center / 168.35% 505.05% no-repeat";
+    else if(id==="primal" && fossilImage.naturalWidth)
+      g.drawImage(fossilImage,167,168,690,230,0,0,576,192);
     else if(id==="atlantis" && reefImage.naturalWidth)
       g.drawImage(reefImage,202,199,638,216,0,0,576,192);
     else g.drawImage(landscape(id,576,6),0,0);
@@ -2509,6 +2554,7 @@ function renderSkins(){
   }
 }
 $("skBack").onclick = () => { if(skinView){ skinView = null; renderSkins(); } else tab("home"); };
+if(boardSkin==="primal" || pieceSkin==="primal")loadPrimal();
 if(boardSkin==="atlantis" || pieceSkin==="atlantis")loadAtlantis();
 if(pieceSkin === "future") futLoad();
 
@@ -2576,24 +2622,131 @@ function promotionCrest(move,delay){
   requestAnimationFrame(frame);
 }
 
+const HATCH_MS=315;
+function drawHatch(a,x,y,size,t){
+  const egg=artisanPiece("primal",a.piece.color,"p",Math.round(size));
+  const u=Math.max(0,(t-.22)/.78), rise=1-Math.pow(1-u,4);
+  const seam=[[.49,.19],[.56,.35],[.44,.44],[.54,.55],[.45,.67],[.53,.9]];
+  ctx.save();
+  ctx.translate(x,y);ctx.scale(size,size);
+  ctx.drawImage(pieceSprite(a.piece.color,a.hatch,Math.round(size)),.5-rise/2,.92*(1-rise),rise,rise);
+  for(const dir of [-1,1]){
+    ctx.save();
+    ctx.globalAlpha=1-u*u;
+    ctx.translate(.5+dir*.51*u,.76-.21*Math.sin(u*Math.PI)+.25*u*u);
+    ctx.rotate(dir*u*1.4);ctx.translate(-.5,-.76);
+    ctx.beginPath();
+    for(const pt of seam)ctx.lineTo(...pt);
+    ctx.lineTo(.5+dir,.95);ctx.lineTo(.5+dir,0);ctx.closePath();ctx.clip();
+    ctx.drawImage(egg,0,0,1,1);
+    ctx.beginPath();
+    for(const pt of seam.slice(0,1+Math.floor(Math.min(1,t/.22)*5)))ctx.lineTo(...pt);
+    ctx.lineWidth=.044;ctx.strokeStyle="#ffe399";ctx.stroke();
+    ctx.restore();
+  }
+  for(let i=0;i<10 && u>0;i++){
+    ctx.save();
+    ctx.translate(.5+Math.cos(i*2.4)*u*.79,.53-(.46+i*.066)*u+.98*u*u);
+    ctx.rotate(i+u*7);ctx.globalAlpha=1-u;
+    ctx.fillStyle=i%2?"#fff0bc":"#f58229";
+    ctx.beginPath();ctx.moveTo(-.05,0);ctx.lineTo(.04,-.06);ctx.lineTo(.03,.05);ctx.fill();ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Keep the terrain outside the board even when fullscreen changes orientation.
+const caldera=$("caldera");
+let eruptionFrame=0,lastEruption=-100,terrainVisible=false;
+function scheduleEruption(){
+  if(terrainVisible && !eruptionFrame)eruptionFrame=requestAnimationFrame(paintEruption);
+}
+new IntersectionObserver(([entry])=>{
+  terrainVisible=entry.isIntersecting;
+  if(terrainVisible && !volcano.src){
+    volcano.onload=scheduleEruption;
+    volcano.src="primal/mountain.webp";
+  }
+  scheduleEruption();
+}).observe(caldera);
+new ResizeObserver(scheduleEruption).observe(caldera);
+reducedMotion.addEventListener("change",scheduleEruption);
+function paintEruption(now){
+  eruptionFrame=0;
+  if(!terrainVisible || boardSkin!=="primal")return;
+  if(!reducedMotion.matches){
+    scheduleEruption();
+    if(now-lastEruption<39)return;
+  }
+  lastEruption=now;
+  const w=caldera.clientWidth,h=caldera.clientHeight,d=Math.min(2,devicePixelRatio,1300/Math.max(w,h));
+  if(!w || !h)return;
+  if(caldera.width!==Math.round(w*d)||caldera.height!==Math.round(h*d)){
+    caldera.width=Math.round(w*d);caldera.height=Math.round(h*d);
+  }
+  const g=caldera.getContext("2d"),t=reducedMotion.matches?1:now/1000;
+  g.save();g.scale(d,d);g.clearRect(0,0,w,h);
+  g.beginPath();g.rect(0,0,w,h);
+  g.rect(canvas.offsetLeft-1,canvas.offsetTop-1,canvas.offsetWidth+2,canvas.offsetHeight+2);
+  g.clip("evenodd");
+  const landscapeMode=w>h*1.12, bw=landscapeMode?canvas.offsetLeft:w;
+  const bh=landscapeMode?Math.min(h,bw*.95):canvas.offsetTop, top=landscapeMode?(h-bh)/2:0;
+  if(volcano.naturalWidth && bh>0){
+    const scale=Math.max(bw/1774,bh/887);
+    g.drawImage(volcano,(bw-1774*scale)/2,top+(bh-887*scale)*.425,1774*scale,887*scale);
+    const fade=g.createLinearGradient(0,top+bh*.68,0,top+bh);
+    fade.addColorStop(0,"#0000");fade.addColorStop(1,"#000");
+    g.globalCompositeOperation="destination-out";g.fillStyle=fade;g.fillRect(0,top,bw,bh);
+    g.globalCompositeOperation="source-over";
+    for(let i=0;i<80;i++){
+      const u=(t*.86+i*.618)%1, k=.55+.45*Math.sin(t*2-u*2);
+      g.fillStyle=i%3?"#ff6011":"#fff291";
+      g.globalAlpha=1-u;
+      g.beginPath();g.arc(bw*.5+Math.sin(17*i)*u*bh*.61,top+bh*(.425+1.35*u*u-u*(.55+k*.85+i%7*.04)),Math.max(.7,bh*.012)*(1-u*.6),0,7);g.fill();
+    }
+  }
+  g.globalCompositeOperation="lighter";
+  const unit=Math.min(w,h);
+  for(let edge=0;edge<4;edge++){
+    g.save();
+    g.translate([0,w,w,0][edge],[0,0,h,h][edge]);g.rotate(edge*Math.PI/2);
+    const width=edge%2?h:w;
+    for(let i=0;i<65;i++){
+      const x=i*width/64,phase=i*47+edge*9, wave=Math.sin(t*6+phase);
+      if(!edge && x>w*.24 && x<w*.76)continue;
+      const length=unit*(.045+.018*wave+.02*Math.cos(i*.36+t*3)),r=width*.021;
+      for(let j=0;j<2;j++){
+        const l=length*(j ? .47 : 1);
+        g.globalAlpha=j ? .32 : .24;g.fillStyle=j?"#ff9114":"#d32c04";
+        g.beginPath();g.moveTo(x-r,0);g.quadraticCurveTo(x+r*wave,l*.5,x-r*wave,l);
+        g.quadraticCurveTo(x+r,l*.6,x+r,0);g.fill();
+      }
+      const p=(t*.68+i*.717)%1;
+      g.globalAlpha=1-p;g.fillStyle="#ffad38";g.fillRect(x+r*wave,p*unit*.12,1.5,2);
+    }
+    g.restore();
+  }
+  g.restore();
+}
+
 function startMoveAnimation(move) {
   if(!move) return;
   cancelAnimationFrame(animationFrame);
   animating=null;
   const {from,to,color,piece}=move;
   const future=boardSkin==="future";
-  const duration=moveDuration();
+  const hatch=(boardSkin==="primal" || pieceSkin==="primal") && move.promotion;
+  const duration=hatch && !reducedMotion.matches ? 160 : moveDuration();
   playSound(moveSound(move,duration/1000));
-  if(move.promotion) promotionCrest(move,duration);
+  if(move.promotion && !hatch) promotionCrest(move,duration);
   if(!duration) return;
-  animating={from,to,piece:{color,type:piece},future,theme:activeWorld(),capture:!!move.captured,start:performance.now(),duration,fen:game.fen()};
+  animating={from,to,hatch,piece:{color,type:piece},future,theme:activeWorld(),capture:!!move.captured,start:performance.now(),duration,fen:game.fen()};
   animationFrame = requestAnimationFrame(animateFrame);
 }
 function animateFrame(now) {
   if (!animating) { animationFrame = 0; return; }
   drawBoardCanvas();
-  if (!animating || now - animating.start >= animating.duration) {
-    if(animating?.theme)worldBurst(animating.theme,animating.to,animating.capture);
+  if (!animating || now - animating.start >= animating.duration+(animating.hatch?HATCH_MS:0)) {
+    if(animating?.theme && !animating.hatch)worldBurst(animating.theme,animating.to,animating.capture);
     animating = null;
     animationFrame = 0;
     drawBoardCanvas();
@@ -3547,7 +3700,7 @@ function drawBoardCanvas() {
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if(worlds[boardSkin] && !(boardSkin==="atlantis" && reefImage.naturalWidth)){
+  if(worlds[boardSkin] && !(boardSkin==="primal" && fossilImage.naturalWidth) && !(boardSkin==="atlantis" && reefImage.naturalWidth)){
     if(!worldBackdrop || worldBackdrop.id!==boardSkin || worldBackdrop.image.width!==canvas.width)
       worldBackdrop={id:boardSkin,image:landscape(boardSkin,canvas.width)};
     ctx.drawImage(worldBackdrop.image,0,0);
@@ -3705,7 +3858,9 @@ function drawBoardCanvas() {
     const x = (p1.col + .5 + (p2.col-p1.col)*t)*size-size/2;
     const y = (p1.row + .5 + (p2.row-p1.row)*t)*size-size/2;
     const lift=a.future ? Math.sin(Math.PI*t) : 0;
-    if(a.theme && !a.future){
+    if(a.hatch && t0===1){
+      drawHatch(a,x,y,size,Math.min(1,(performance.now()-a.start-a.duration)/HATCH_MS));
+    }else if(a.theme && !a.future){
       paintTrail(worlds[pieceSkin]?pieceSkin:a.theme,a,t,p1,p2,size);
     }else if(a.future){
       ctx.save();
