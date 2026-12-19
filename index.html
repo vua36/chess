@@ -284,11 +284,11 @@ footer{text-align:center;color:#5a6a7a;font-size:12px;margin-top:28px}
 .rv-card h3{margin:0 0 12px;font:700 20px 'Playfair Display',serif}
 .rv-prog{height:8px;border-radius:6px;background:#0a121c;overflow:hidden}.rv-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a4a,#f0d89a);transition:width .2s}
 .rv-row{display:grid;grid-template-columns:1fr 60px 60px;align-items:center;padding:6px 0;border-bottom:1px solid #2a3d52}.rv-row b{text-align:center}.rv-head b{color:var(--gold2)}
-.rv-dot{display:inline-grid;place-items:center;min-width:26px;height:20px;border-radius:10px;margin-right:6px;font:800 11px/1 'DM Sans',sans-serif;font-style:normal;color:#fff;padding:0 5px}
+.rv-dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;margin-right:7px;font:900 11px/1 'DM Sans',sans-serif;font-style:normal;color:#fff;border:1.5px solid #fff;box-shadow:0 2px 7px #0008,inset 0 1px 2px #fff7;vertical-align:middle}
 .rv-actions{display:flex;gap:8px;margin-top:12px}.rv-actions button{flex:1}
 #reviewBar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#101820f0,#0a121cf5);border-top:1px solid #e0c07a55;padding:12px 14px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
 .rv-line{display:flex;align-items:center;gap:10px;font-size:16px}.rv-line em{font-style:normal;font-weight:700}
-.rv-badge{display:inline-grid;place-items:center;min-width:32px;height:26px;border-radius:13px;color:#fff;font:800 13px/1 'DM Sans',sans-serif;padding:0 6px}
+.rv-badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font:900 14px/1 'DM Sans',sans-serif;border:2px solid #fff;box-shadow:0 3px 10px #0009,inset 0 1px 3px #fff7}
 .rv-sub{color:var(--muted);font-size:13px;margin:5px 0 8px}
 .rv-nav{display:grid;grid-template-columns:repeat(4,1fr) 1.2fr;gap:6px}.rv-nav button{padding:9px 0}
 body.reviewing{padding-bottom:150px}
@@ -676,9 +676,9 @@ body.in-match .tabs button,body.in-match .brand{pointer-events:none!important;op
 .live-chips{display:grid;gap:6px;margin-top:8px}
 .live-chip{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;background:#0d1226;border:1px solid #ffffff12;font-size:12.5px;line-height:1.35}
 .live-chip>i,.mv-b{font-style:normal;display:inline-grid;place-items:center;flex:none;color:#fff;font-weight:800}
-.live-chip>i{width:26px;height:26px;border-radius:50%;font-size:12px;border:1.5px solid #fff}
+.live-chip>i{width:28px;height:28px;border-radius:50%;font-size:12px;border:1.5px solid #fff;box-shadow:0 2px 8px #0008,inset 0 1px 2px #fff7}
 .live-chip small{display:block;color:#9aa4c8;font-size:11px}
-.mv-b{min-width:15px;height:15px;border-radius:8px;font-size:9px;margin-left:4px;padding:0 3px;vertical-align:middle}
+.mv-b{width:16px;height:16px;border-radius:50%;font-size:8.5px;margin-left:4px;vertical-align:middle;border:1px solid #fff;box-shadow:0 1px 4px #0007,inset 0 1px 1px #fff6}
 </style>
 <style>
 /* Nút "Vào trận" hiện ngay trên thẻ đối thủ đang chọn */
@@ -806,24 +806,6 @@ body .modal{background:linear-gradient(180deg,#221a11,#120e0a)!important;border:
 body{padding-top:0!important;margin:0!important}
 body:has(#home.active) main{padding-top:0!important}
 </style>
-<style>
-/* Khoa thao tac ngoai tran khi dang trong tran */
-body.in-match .bnav button:not([data-tab="game"]){pointer-events:none!important;opacity:.3!important;filter:grayscale(.9)!important}
-body.in-match #inviteFloatContainer{display:none!important}
-body.in-match .utility-strip{opacity:.35}
-.match-lock-toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:130;max-width:min(92vw,430px);padding:11px 16px;border-radius:14px;background:#1b1409f2;border:1px solid #d9a85088;color:#f6dfa2;font-size:13.5px;font-weight:700;text-align:center;box-shadow:0 12px 34px #000c;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
-.match-lock-toast.show{opacity:1;transform:translate(-50%,0)}
-/* Nut thu nho o goc ban co khi toan man hinh */
-.board-shell{position:relative}
-.fullscreen-exit{position:absolute!important;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:5;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;background:#14100bd9;border:1px solid #d9a85099;color:#f6dfa2;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px #000a;backdrop-filter:blur(6px)}
-.fullscreen-exit[hidden]{display:none!important}
-.fullscreen-exit:active{transform:scale(.96)}
-/* O tich ghep lech hang */
-.mmflex{display:flex;align-items:flex-start;gap:10px;text-align:left;margin:0 0 10px;padding:11px 12px;border-radius:13px;background:#ffffff08;border:1px solid #d9a85055;cursor:pointer}
-.mmflex input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#d9a850;cursor:pointer}
-.mmflex b{display:block;color:#f6dfa2;font-size:14.5px}
-.mmflex small{display:block;color:#b9a888;font-size:12px;line-height:1.45;margin-top:2px}
-</style>
 </head>
 <body>
 <nav class="bnav"><button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11.2 12 3l9 8.2V21h-6.2v-6H9.2v6H3z"></path></svg><span>Trang Chủ</span></button><button data-tab="leaderboard"><svg viewBox="0 0 24 24"><path d="M3 21V11h4.5v10zm6.8 0V3h4.5v18zm6.8 0v-7H21v7z"></path></svg><span>Thống Kê</span></button><button data-tab="game" id="navPlay"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 1v4h4V4zm8 0v4h4V4zM5 12v4h4v-4zm8 0v4h4v-4zM9 8v4h4V8zm8 0v4h2V8zM5 8v0zm4 8v4h4v-4zm8 0v4h2v-4zM3 8z"></path></svg><span>Cờ Vua</span></button><button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"></circle><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"></path></svg><span>Tài Khoản</span></button></nav>
@@ -860,7 +842,6 @@ body.in-match .utility-strip{opacity:.35}
         <div class="cap" id="topCap"></div>
         <div class="board-shell">
           <canvas id="boardCanvas" width="640" height="640" aria-label="Bàn cờ vua Canvas"></canvas>
-          <button id="fullscreenExitBtn" class="fullscreen-exit" type="button" hidden="">⤢ Thu nhỏ</button>
         </div>
         <!-- CHỈ HIỆN VỚI QUẢN TRỊ VIÊN -->
         <div id="evalRow" class="eval-row" hidden="">
@@ -1126,7 +1107,7 @@ body.in-match .utility-strip{opacity:.35}
 </div></div>
 <div class="mmov" id="mmOv" hidden=""><div class="mmbox"><img id="mmGlobe" alt="">
 <h3 id="mmTitle">Đấu Online</h3><p id="mmSub">Ghép trận toàn cầu · chọn thời gian mỗi bên</p>
-<div id="mmPick"><div class="mmchips" id="mmChips"><button data-t="180">3 phút</button><button data-t="300">5 phút</button><button data-t="600">10 phút</button><button data-t="900">15 phút</button></div><div class="mmcustom"><input id="mmCustom" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="Tự chọn: 1–60 phút"><button id="mmCustomGo" class="primary" type="button">Tìm trận</button></div><label class="mmflex"><input type="checkbox" id="mmFlex"><span><b>⚖️ Ghép lệch hạng</b><small>Tích vào để gặp bất kỳ người chơi nào, không giới hạn chênh lệch Elo.</small></span></label><p class="mmhint" id="mmHint">Mặc định chỉ ghép người chênh tối đa 200 Elo và chọn cùng thời gian.</p></div>
+<div id="mmPick"><div class="mmchips" id="mmChips"><button data-t="180">3 phút</button><button data-t="300">5 phút</button><button data-t="600">10 phút</button><button data-t="900">15 phút</button></div><div class="mmcustom"><input id="mmCustom" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="Tự chọn: 1–60 phút"><button id="mmCustomGo" class="primary" type="button">Tìm trận</button></div><p class="mmhint">Chỉ ghép với người chọn cùng thời gian.</p></div>
 <div class="mmwait" id="mmWait" hidden=""><div class="mmspin"></div><b id="mmTimer">0:00</b><span id="mmElo"></span></div>
 <button class="mmcancel" id="mmCancel">Đóng</button></div></div>
 
@@ -1254,45 +1235,156 @@ let isLocal=false, _capSide=null, autoFlip=(()=>{ try{ return localStorage.getIt
 let saveEnabled=false, pendingBot=false;
 const SAVE_KEY="chess_ultimate_save_v1", HIST_KEY="chess_ultimate_history_v1", CAPV={p:1,n:3,b:3,r:5,q:9};
 
-// === AUDIO SYSTEM (Web Audio API) ===
-let audioCtx = null;
+// === AUDIO SYSTEM: tieng kieu Chess.com tong hop bang Web Audio ===
+// Bat dau tran, di quan, nhap thanh, an quan, chieu, phong cap, chieu het,
+// het tran va hoa moi loai mot tieng rieng. Tong hop truc tiep bang code,
+// khong dung file tieng ngoai nen van keu khi khong co mang.
+let audioCtx = null, audioMaster = null, noiseBuffer = null;
+let lastEndSoundAt = 0, lastStartSoundAt = 0;
 function initAudio() {
-  if (audioCtx) return;
-  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch(e) {}
 }
-function playSound(type = "move") {
-  if (!audioCtx) initAudio();
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
-  if (type === "move") {
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.start(now); osc.stop(now + 0.1);
-  } else if (type === "capture") {
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.start(now); osc.stop(now + 0.18);
-  } else if (type === "check") {
-    osc.frequency.setValueAtTime(660, now);
-    osc.frequency.setValueAtTime(880, now + 0.06);
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    osc.start(now); osc.stop(now + 0.12);
-  } else if (type === "end") {
-    osc.frequency.setValueAtTime(440, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.3);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc.start(now); osc.stop(now + 0.35);
+document.addEventListener("pointerdown", initAudio, true);
+document.addEventListener("keydown", initAudio, true);
+function audioOut() {
+  if (!audioMaster) {
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+    comp.attack.value = 0.003; comp.release.value = 0.18;
+    audioMaster = audioCtx.createGain();
+    audioMaster.gain.value = 0.9;
+    audioMaster.connect(comp);
+    comp.connect(audioCtx.destination);
   }
+  return audioMaster;
+}
+function getNoiseBuffer() {
+  if (!noiseBuffer) {
+    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+    const d = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
+function knockEnvelope(gainNode, at, peak, decay) {
+  const g = gainNode.gain;
+  g.setValueAtTime(0.0001, at);
+  g.linearRampToValueAtTime(Math.max(0.0002, peak), at + 0.003);
+  g.exponentialRampToValueAtTime(0.0001, at + decay);
+}
+// Mot tieng dat quan: tieng cham ngan + cong huong than quan + tram nhe.
+function woodKnock(at, opt = {}) {
+  const gain = opt.gain ?? 0.5, pitch = opt.pitch ?? 1;
+  const decay = opt.decay ?? 0.1, bright = opt.bright ?? 1, body = opt.body ?? 1;
+  const tone = opt.tone || [438, 932, 148];
+  const out = audioOut();
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = getNoiseBuffer();
+  noise.playbackRate.value = pitch;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass"; bp.frequency.value = 1750 * bright * pitch; bp.Q.value = 0.7;
+  const ng = audioCtx.createGain();
+  knockEnvelope(ng, at, 0.34 * gain, Math.min(0.04, decay * 0.45));
+  noise.connect(bp); bp.connect(ng); ng.connect(out);
+  noise.start(at, Math.random() * 0.5); noise.stop(at + 0.06);
+  [[tone[0], 0.55, 1], [tone[1], 0.26, 0.72], [tone[2], 0.16, 1.15]].forEach(([freq, amp, durMul]) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq * pitch, at);
+    osc.frequency.exponentialRampToValueAtTime(freq * pitch * 0.97, at + decay * durMul);
+    const og = audioCtx.createGain();
+    knockEnvelope(og, at, amp * gain * body, decay * durMul);
+    osc.connect(og); og.connect(out);
+    osc.start(at); osc.stop(at + decay * durMul + 0.03);
+  });
+}
+function softTone(at, freq, gain, dur) {
+  const osc = audioCtx.createOscillator();
+  osc.type = "sine"; osc.frequency.value = freq;
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.0001, at);
+  og.gain.linearRampToValueAtTime(gain, at + 0.012);
+  og.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(og); og.connect(audioOut());
+  osc.start(at); osc.stop(at + dur + 0.03);
+}
+function playSound(type = "move", opt = {}) {
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime + 0.001;
+  if (type === "end" || type === "draw" || type === "checkmate") {
+    if (now - lastEndSoundAt < 0.9) return;
+    lastEndSoundAt = now;
+  }
+  if (type === "start") {
+    if (now - lastStartSoundAt < 1) return;
+    lastStartSoundAt = now;
+  }
+  const v = 0.95 + Math.random() * 0.1;
+  const p = 0.985 + Math.random() * 0.03;
+  if (type === "start") {
+    woodKnock(now, { gain: 0.32 * v, pitch: 1.05 * p, decay: 0.1 });
+    softTone(now + 0.02, 622 * p, 0.045, 0.18);
+    softTone(now + 0.11, 784 * p, 0.04, 0.22);
+  } else if (type === "select") {
+    woodKnock(now, { gain: 0.12 * v, pitch: 1.28 * p, decay: 0.05, bright: 1.25, body: 0.55 });
+  } else if (type === "undo") {
+    woodKnock(now, { gain: 0.27 * v, pitch: 0.9 * p, decay: 0.09 });
+    woodKnock(now + 0.06, { gain: 0.15 * v, pitch: 0.82 * p, decay: 0.08 });
+  } else if (type === "capture") {
+    // An quan: tieng crack sang va sac hon nuoc di thuong
+    woodKnock(now, { gain: 0.6 * v, pitch: 1.05 * p, decay: 0.085, bright: 1.7, tone: [512, 1280, 170] });
+    woodKnock(now + 0.045, { gain: 0.42 * v, pitch: 0.86 * p, decay: 0.12, bright: 0.95 });
+  } else if (type === "check") {
+    woodKnock(now, { gain: 0.52 * v, pitch: 1.18 * p, decay: 0.09, bright: 1.45, tone: [500, 1180, 170] });
+    softTone(now + 0.015, 1046 * p, 0.024, 0.14);
+  } else if (type === "castle") {
+    woodKnock(now, { gain: 0.5 * v, pitch: 0.98 * p, decay: 0.1 });
+    woodKnock(now + 0.09, { gain: 0.45 * v, pitch: 1.06 * p, decay: 0.1 });
+  } else if (type === "promotion") {
+    woodKnock(now, { gain: 0.54 * v, pitch: p, decay: 0.11 });
+    softTone(now + 0.07, 659 * p, 0.035, 0.16);
+    softTone(now + 0.14, 988 * p, 0.03, 0.2);
+  } else if (type === "checkmate") {
+    woodKnock(now, { gain: 0.7 * v, pitch: 0.84 * p, decay: 0.24, bright: 0.85 });
+    woodKnock(now + 0.11, { gain: 0.54 * v, pitch: 0.76 * p, decay: 0.26, bright: 0.8 });
+    softTone(now + 0.05, 392 * p, 0.028, 0.28);
+  } else if (type === "draw") {
+    woodKnock(now, { gain: 0.22 * v, pitch: 0.9 * p, decay: 0.1 });
+    softTone(now + 0.02, 622 * p, 0.04, 0.18);
+    softTone(now + 0.16, 554 * p, 0.037, 0.24);
+  } else if (type === "end") {
+    woodKnock(now + 0.14, { gain: 0.52 * v, pitch: 0.9 * p, decay: 0.18, bright: 0.9 });
+    woodKnock(now + 0.26, { gain: 0.4 * v, pitch: 0.8 * p, decay: 0.2, bright: 0.85 });
+  } else {
+    woodKnock(now, { gain: 0.5 * v, pitch: p, decay: 0.1, bright: 1.08 });
+  }
+  if (opt.check && type !== "check" && type !== "checkmate") {
+    woodKnock(now + 0.1, { gain: 0.18 * v, pitch: 1.24 * p, decay: 0.07, bright: 1.35, body: 0.6, tone: [500, 1180, 170] });
+  }
+  if (opt.promotion && type !== "promotion" && type !== "checkmate") {
+    softTone(now + 0.09, 659 * p, 0.032, 0.16);
+    softTone(now + 0.16, 988 * p, 0.027, 0.2);
+  }
+}
+function playMoveSound(m) {
+  if (!m) { playSound("move"); return; }
+  const san = m.san || "";
+  const flags = m.flags || "";
+  const isMate = san.includes("#") || game.in_checkmate();
+  const isCheck = san.includes("+") || game.in_check();
+  const isCastle = flags.includes("k") || flags.includes("q") || san.startsWith("O-O");
+  const isPromotion = !!m.promotion || flags.includes("p") || san.includes("=");
+  const isCapture = !!m.captured || flags.includes("c") || flags.includes("e") || san.includes("x");
+  if (isMate) playSound("checkmate");
+  else if (isCastle) playSound("castle", { check: isCheck });
+  else if (isCapture) playSound("capture", { check: isCheck, promotion: isPromotion });
+  else if (isPromotion) playSound("promotion", { check: isCheck });
+  else if (isCheck) playSound("check");
+  else playSound("move");
 }
 
 // === SMOOTH MOVE ANIMATION ===
@@ -1567,46 +1659,14 @@ if($("engineBadge")) heroEngineObserver.observe($("engineBadge"),{childList:true
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 const modeNames={easy:"Khởi đầu",medium:"Thử thách",hard:"Cao thủ",hell:"🔥 ĐỊA NGỤC",local:"👥 2 người"};
 
-// Đang trong trận: tính từ lúc ván bắt đầu (kể cả chưa đi nước nào, đấu online
-// đang chờ đối thủ vào phòng) cho tới khi ván kết thúc. Xem lại ván đã xong
-// (reviewMode) thì không khoá. Trong trận chỉ bấm được các nút của bàn cờ;
-// muốn rời ván giữa chừng thì dùng Đầu hàng / Sảnh chính / Ván mới (đều hỏi
-// xác nhận và kết thúc ván trước, tính thua như cũ).
+// Đang trong trận (đã đi ít nhất 1 nước, chưa kết thúc): khoá thanh tab để lỡ tay không bị out trận / thua.
+// Muốn rời ván thì dùng nút "← Sảnh chính" (có hỏi xác nhận thua).
 function matchLocked(){
-  try{
-    if(reviewMode || matchRecorded || game.game_over()) return false;
-    return saveEnabled || isOnlineGame;
-  }catch(e){ return false; }
+  try{ return gameInProgress() && !!$("game") && $("game").classList.contains("active"); }catch(e){ return false; }
 }
 function updateMatchLock(){ document.body.classList.toggle("in-match", matchLocked()); }
-let _matchLockToastT = 0, _matchLockNoticeAt = 0;
-function matchLockNotice(){
-  const now = Date.now();
-  if(now - _matchLockNoticeAt < 1200) return;
-  _matchLockNoticeAt = now;
-  let el = $("matchLockToast");
-  if(!el.isConnected){
-    el = document.createElement("div");
-    el.id = "matchLockToast"; el.className = "match-lock-toast";
-    el.textContent = "🔒 Đang trong trận. Kết thúc ván rồi mới chuyển mục hoặc vào trận khác được.";
-    document.body.append(el);
-  }
-  el.classList.add("show");
-  clearTimeout(_matchLockToastT);
-  _matchLockToastT = setTimeout(() => el.classList.remove("show"), 2300);
-}
-// Chặn mọi cú bấm ngoài bàn cờ khi đang trong trận: thanh điều hướng, thẻ ở
-// trang chủ, lời mời thách đấu nổi, tạo/vào phòng, hồ sơ, quản trị...
-// Chỉ cho qua: khu vực bàn cờ, nút tab "Chơi", và các nút ĐÓNG popup để tránh kẹt màn hình.
-document.addEventListener("click", e => {
-  if(!matchLocked()) return;
-  const t = e.target;
-  if(t.closest && t.closest('#game, [data-tab="game"], .hell-intro, .rv-modal, #closeModalBtn, #bsClose, #bsDim, #mmCancel')) return;
-  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-  matchLockNotice();
-}, true);
 function tab(name){
-  if(name !== "game" && matchLocked()){ matchLockNotice(); return; }
+  if(name !== "game" && matchLocked()) return;
   if(name === "admin" && !isAdminUser()) name = "home";
   document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===name));
   document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
@@ -2249,13 +2309,18 @@ function drawBoardCanvas() {
         ctx.restore();
       }
       if (rvm && lastMove && lastMove.to === sq) {
-        const B = BADGES[rvm.k], bx = x + sqSize * 0.8, by = y + sqSize * 0.2, br = sqSize * 0.19;
+        const B = BADGES[rvm.k], bx = x + sqSize * 0.8, by = y + sqSize * 0.2, br = sqSize * 0.21;
         ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = sqSize * 0.06;
+        ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = sqSize * 0.07; ctx.shadowOffsetY = sqSize * 0.025;
         ctx.fillStyle = B.c; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowColor = "transparent"; ctx.lineWidth = Math.max(1.5, sqSize * 0.03); ctx.strokeStyle = "#fff"; ctx.stroke();
-        ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.floor(sqSize * 0.2)}px "DM Sans",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(B.sym, bx, by + sqSize * 0.01);
+        ctx.shadowColor = "transparent"; ctx.shadowOffsetY = 0;
+        ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.arc(bx - br * 0.32, by - br * 0.38, br * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = Math.max(2, sqSize * 0.035); ctx.strokeStyle = "#fff";
+        ctx.beginPath(); ctx.arc(bx, by, br - ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#fff";
+        const symSize = B.sym.length > 1 ? sqSize * 0.19 : sqSize * 0.23;
+        ctx.font = `900 ${Math.floor(symSize)}px "DM Sans",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(B.sym, bx, by + sqSize * 0.012);
         ctx.restore();
       }
       if (legalTo.has(sq)) {
@@ -2310,7 +2375,6 @@ let _rzRaf = 0;
 window.addEventListener("resize", () => { lastDisplaySize = 0; cancelAnimationFrame(_rzRaf); _rzRaf = requestAnimationFrame(drawBoardCanvas); });
 
 function startGame(){
-  if(matchLocked()){ matchLockNotice(); return; }
   if(mode !== "local" && (!user || !fbReady)){
     $("authModal").classList.add("open");
     alert("Vui lòng đăng nhập để đấu máy (chế độ 2 người cùng máy thì không cần).");
@@ -2368,6 +2432,7 @@ function startGame(){
 
   tab("game");
   render();
+  if(!botStartPending) playSound("start");
   if(botStartPending){
     stopClock();
     adminNote("Bot đang chờ bạn chuẩn bị. Có thể xoá bớt quân Trắng của bot rồi bấm Bắt đầu.");
@@ -2389,31 +2454,11 @@ function stopBotThinking(){
   try{ if(engine) engine.postMessage("stop"); }catch(e){}
 }
 async function forfeitCurrentGame(reason){
-  if(!matchLocked()) return true;
+  if(!gameInProgress()) return true;
   if(isLocal){
     if(!confirm("Thoát ván 2 người đang chơi? Ván sẽ được lưu là bỏ dở (không tính Elo).")) return false;
     saveFinishedGame("abandoned", "Bỏ dở"); matchRecorded = true;
     stopClock(); saveGame(); updateMatchLock(); $("resignBtn").hidden = true;
-    return true;
-  }
-  // Phòng online chưa có đối thủ vào: huỷ phòng, không tính thua.
-  const waitingOnline = isOnlineGame && onlineRoomData && !onlineRoomData.guest && game.history().length === 0;
-  if(waitingOnline){
-    if(!confirm("Huỷ phòng đang chờ đối thủ?")) return false;
-    try{ await update(ref(db, `rooms/${roomId}`), { status: "cancelled", updatedAt: serverTimestamp() }); }catch(e){}
-    if(roomUnsub){ roomUnsub(); roomUnsub = null; }
-    isOnlineGame = false; onlineRoomData = null; matchRecorded = true;
-    stopClock(); updateMatchLock();
-    $("resignBtn").hidden = true; $("forceBotBtn").hidden = true;
-    $("gameStatus").textContent = "Đã huỷ phòng chờ.";
-    return true;
-  }
-  // Đang chuẩn bị trước trận Địa ngục (bot chưa đi): thoát không tính thua.
-  if(botStartPending && game.history().length === 0){
-    if(!confirm("Thoát khâu chuẩn bị? Ván chưa bắt đầu nên không tính thua.")) return false;
-    stopBotThinking(); matchRecorded = true;
-    stopClock(); saveGame(); updateMatchLock();
-    $("resignBtn").hidden = true; $("forceBotBtn").hidden = true;
     return true;
   }
   const opp = isOnlineGame ? "đối thủ" : "bot";
@@ -2489,10 +2534,12 @@ function render(){
 // ============================================================================
 // Dùng một engine PHỤ riêng (worker thứ 2) nên không làm gián đoạn bot đang tính hay nghĩ-ké.
 // Mỗi nước (của cả hai bên) được so với nước tốt nhất của engine ở thế trước đó, theo xác suất thắng - cùng thang điểm với "Xem lại trận".
-const LIVE_MS = 450;
+// Nuoc vua di duoc tinh sau hon (depth 18, toi da 700ms), cac the cu tinh
+// nhanh hon de bat kip. Hang doi uu tien the moi nhat nen logo hien som.
+const LIVE_MS = 700, LIVE_BACKLOG_MS = 320;
 const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; }catch(e){ return true; } })(),
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
-  ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
+  ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false, seq:0 };
 const lkey = f => f.split(" ").slice(0,4).join(" ");
 function liveActive(){ return live.on && !reviewMode && isAdminUser(); }
 
@@ -2534,7 +2581,7 @@ async function liveInitWorker(forceCdn){
 function liveMsg(line){
   const w = live.worker; if(!w) return;
   if(line === "uciok"){
-    w.postMessage("setoption name Hash value 32"); if(live.kind === "sf19") w.postMessage("setoption name Threads value 1"); /* Stockfish 10: đặt Threads=1 làm engine không trả readyok */
+    w.postMessage("setoption name Hash value 64"); if(live.kind === "sf19") w.postMessage("setoption name Threads value 1"); /* Stockfish 10: đặt Threads=1 làm engine không trả readyok */
     w.postMessage("setoption name MultiPV value 2");
     if(live.kind === "sf19") w.postMessage("setoption name UCI_LimitStrength value false");
     w.postMessage("setoption name Skill Level value 20"); w.postMessage("isready");
@@ -2546,32 +2593,105 @@ function liveMsg(line){
     else if(cp) live.cur.s[pv] = Number(cp[1]);
   }else if(line.startsWith("bestmove") && live.cur){
     const b = line.split(" ")[1], c = live.cur;
-    live.cache.set(c.k, { s1: c.s[1] ?? 0, s2: c.s[2] ?? null, best: (b && b !== "(none)") ? b : null });
+    if(c.s[1] != null) live.cache.set(c.k, { s1: c.s[1], s2: c.s[2] ?? null, best: (b && b !== "(none)") ? b : null });
+    else if(c.fen) live.queue.push({ fen:c.fen, k:c.k, prio:Math.min(c.prio || 0, 50), seq:++live.seq }); // bi ngat giua chung: xep lai hang sau
     if(live.cache.size > 500){ const first = live.cache.keys().next().value; live.cache.delete(first); }
     live.cur = null; live.busy = false;
     liveRate(); liveNext();
   }
 }
-function liveEnqueue(fen){
+function liveEnqueue(fen, prio = 0){
   const k = lkey(fen);
-  if(live.cache.has(k) || (live.cur && live.cur.k === k) || live.queue.some(f => lkey(f) === k)) return;
+  if(live.cache.has(k) || (live.cur && live.cur.k === k)) return;
+  const queued = live.queue.find(q => q.k === k);
+  if(queued){ queued.prio = Math.max(queued.prio, prio); return; }
   try{ const t = new Chess(fen); if(t.game_over()){ live.cache.set(k, { s1: t.in_checkmate() ? -10000 : 0, s2:null, best:null }); return; } }catch(e){ return; }
-  live.queue.push(fen);
+  live.queue.push({ fen, k, prio, seq: ++live.seq });
 }
 function liveNext(){
   if(!live.worker || !live.ready || live.busy || !live.queue.length || !live.on) return;
-  const fen = live.queue.shift();
-  live.cur = { k: lkey(fen), s:{} }; live.busy = true;
-  live.worker.postMessage("position fen " + fen);
-  live.worker.postMessage("go movetime " + LIVE_MS);
+  // The moi nhat truoc, the cu xu ly sau
+  let bi = 0;
+  for(let i = 1; i < live.queue.length; i++){
+    const q = live.queue[i], b = live.queue[bi];
+    if(q.prio > b.prio || (q.prio === b.prio && q.seq > b.seq)) bi = i;
+  }
+  const item = live.queue.splice(bi, 1)[0];
+  live.cur = { k: item.k, s:{}, prio: item.prio, fen: item.fen }; live.busy = true;
+  live.worker.postMessage("position fen " + item.fen);
+  live.worker.postMessage(item.prio >= 90 ? "go depth 18 movetime " + LIVE_MS : "go depth 16 movetime " + LIVE_BACKLOG_MS);
 }
-function liveClassify(a, b, m, fenAfter){
+// Cac nhanh khai cuoc pho bien de nhan dien nuoc "Sach" nhu Chess.com.
+const OPENING_LINES = [
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8",
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Nf6 O-O Be7 Re1 d6 c3 O-O",
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6",
+  "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5",
+  "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 a6 Bb3 Ba7 O-O d6",
+  "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O Bb3 d6",
+  "e4 e5 Bc4 Nf6 d3 c6 Nf3 d5 exd5 cxd5 Bb5 Bd7",
+  "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4",
+  "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6",
+  "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7",
+  "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Nc6",
+  "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6",
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6",
+  "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6",
+  "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Nf6 O-O d6",
+  "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6",
+  "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6",
+  "e4 e6 d4 d5 Nd2 c5 exd5 Qxd5 Ngf3 cxd4 Bc4 Qd6",
+  "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7",
+  "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O Ne7",
+  "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5",
+  "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bc4 O-O O-O Nc6",
+  "e4 g6 d4 Bg7 Nc3 d6 f4 Nf6 Nf3 O-O Bd3 Na6",
+  "e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 c6",
+  "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6",
+  "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4",
+  "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6",
+  "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O",
+  "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6",
+  "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4 Bd2 Be7",
+  "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6",
+  "d4 Nf6 Nf3 e6 Bg5 d5 e3 c5 c3 Nc6 Nbd2 Bd6",
+  "d4 f5 g3 Nf6 Bg2 e6 c4 d5 Nf3 c6 O-O Bd6",
+  "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6",
+  "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 Nf3 Nf6 O-O O-O",
+  "c4 e6 Nf3 d5 g3 Nf6 Bg2 Be7 O-O O-O b3 c5",
+  "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 c4 O-O b3 c5",
+  "Nf3 Nf6 c4 g6 g3 Bg7 Bg2 O-O O-O d6 Nc3 e5"
+].map(s => s.split(" "));
+const normSan = s => String(s || "").replace(/[+#]$/, "");
+function isBookSequence(sans, idx){
+  if(!Array.isArray(sans) || idx < 0 || idx >= 20 || idx >= sans.length) return false;
+  const seq = sans.slice(0, idx + 1).map(normSan);
+  return OPENING_LINES.some(line => seq.every((s, i) => line[i] === s));
+}
+// Bo phan loai dung chung cho danh gia trong tran (Admin) va xem lai het tran.
+// a: danh gia the truoc nuoc di, b: danh gia the sau nuoc di (diem theo ben sap di).
+function classifyMove(a, b, m, fenAfter, ctx = {}){
   const wB = winPct(a.s1), wA = winPct(-b.s1), loss = Math.max(0, wB - wA);
   const uci = m.from + m.to + (m.promotion || "");
-  let k = (loss <= 0.5 || uci === a.best) ? "best" : loss <= 2 ? "excellent" : loss <= 5 ? "good" : loss <= 10 ? "inacc" : loss <= 20 ? "mistake" : "blunder";
-  if((k === "best" || k === "excellent") && wB < 90 && wA >= 45 && isSac(fenAfter, m)) k = "brilliant";
-  else if(k === "best" && a.s2 != null && wB - winPct(a.s2) >= 15) k = "great";
-  return { k, loss, uci };
+  const mateBefore = a.s1 >= 9000, mateAfter = -b.s1 >= 9000;
+  let k;
+  if(loss <= 0.5 || uci === a.best) k = "best";
+  else if(loss <= 2) k = "excellent";
+  else if(loss <= 5) k = "good";
+  else if(loss <= 10) k = "inacc";
+  else if(loss <= 20) k = (wB >= 75 && wA >= 50) || (mateBefore && !mateAfter && wA >= 45) ? "miss" : "mistake";
+  else k = wB >= 75 && wA >= 45 ? "miss" : "blunder";
+  // Thien tai: hy sinh quan that su, khong o the da thang san, van giu the tot.
+  if((k === "best" || k === "excellent") && wB < 88 && wA >= 48 && !mateBefore && isSac(fenAfter, m)) k = "brilliant";
+  // Tuyet voi: nuoc then chot, nuoc thu hai kem hon ro ret.
+  else if(k === "best" && a.s2 != null && wB <= 95 && wB - winPct(a.s2) >= 12) k = "great";
+  // Sach: dung ly thuyet khai cuoc va khong lam hong the co.
+  if(!ctx.off && (k === "best" || k === "excellent" || k === "good" || k === "great") && loss <= 5 && isBookSequence(ctx.sans, ctx.idx)) k = "book";
+  const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+  return { k, loss, uci, acc, wB, wA };
+}
+function liveClassify(a, b, m, fenAfter, ctx){
+  return classifyMove(a, b, m, fenAfter, ctx);
 }
 function liveRate(){
   if(!liveActive()) return;
@@ -2582,12 +2702,12 @@ function liveRate(){
     if(live.ratings[abs]) continue;
     const a = live.cache.get(lkey(R.fens[i])), b = live.cache.get(lkey(R.fens[i + 1]));
     if(!a || !b) continue;
-    const m = R.mv[i], c = liveClassify(a, b, m, R.fens[i + 1]);
+    const m = R.mv[i], c = liveClassify(a, b, m, R.fens[i + 1], { sans: R.mv.map(x => x.san), idx: i, off: R.off });
     let bestSan = null;
     if(a.best && c.uci !== a.best){
       try{ const r = new Chess(R.fens[i]).move({ from:a.best.slice(0,2), to:a.best.slice(2,4), promotion:a.best[4] || "q" }); bestSan = r ? r.san : null; }catch(e){}
     }
-    live.ratings[abs] = { side:m.color, piece:m.piece, san:m.san, k:c.k, loss:c.loss, bestSan };
+    live.ratings[abs] = { side:m.color, piece:m.piece, san:m.san, k:c.k, loss:c.loss, acc:c.acc, wB:c.wB, wA:c.wA, bestSan };
     changed = true;
   }
   if(changed){ lastMoveListKey = null; render(); }
@@ -2601,7 +2721,14 @@ function liveSync(){
   live.sig = hs + "|" + adm; live.hist = hs; live.adm = adm;
   const R = liveReplay(); if(!R) return;
   if(!extend){ live.ratings = []; live.queue = []; live.minIdx = Math.max(0, R.mv.length - 4); }
-  for(let i = live.minIdx; i < R.fens.length; i++) liveEnqueue(R.fens[i]);
+  for(let i = live.minIdx; i < R.fens.length; i++){
+    const prio = i === R.fens.length - 1 ? 100 : i === R.fens.length - 2 ? 90 : Math.min(80, i);
+    liveEnqueue(R.fens[i], prio);
+  }
+  // Dang tinh the cu ma co nuoc moi thi dung lai de tinh nuoc moi truoc
+  if(live.busy && live.cur && live.cur.prio < 90 && live.worker && live.queue.some(q => q.prio >= 90)){
+    try{ live.worker.postMessage("stop"); }catch(e){}
+  }
   if(!live.worker) liveInitWorker(); else liveNext();
   liveRate();
 }
@@ -2632,7 +2759,11 @@ function liveUI(){
     if(r){
       const B = BADGES[r.k];
       let extra = "";
-      if(r.k === "inacc" || r.k === "mistake" || r.k === "blunder"){
+      if(r.k === "brilliant") extra = `<small>Hy sinh quân mà vẫn giữ thế tốt</small>`;
+      else if(r.k === "great") extra = `<small>Nước then chốt, các nước khác kém hơn rõ rệt</small>`;
+      else if(r.k === "book") extra = `<small>Đúng lý thuyết khai cuộc</small>`;
+      else if(r.k === "miss") extra = `<small>Bỏ lỡ cơ hội thắng${r.bestSan ? " · Nước tốt hơn: " + r.bestSan : ""}</small>`;
+      else if(r.k === "inacc" || r.k === "mistake" || r.k === "blunder"){
         extra = `<small>Mất ~${Math.max(1, Math.round(r.loss))}% cơ hội thắng${r.bestSan ? " · Nước tốt hơn: " + r.bestSan : ""}</small>`;
       }
       html += `<div class="live-chip"><i style="background:${B.c}">${B.sym}</i><span><b>${who}</b> ${mv} — <b style="color:${B.c}">${B.name}</b>${extra}</span></div>`;
@@ -2769,6 +2900,7 @@ $("preStartDeleteBtn").onclick = () => {
 $("botStartBtn").onclick = () => {
   if(!botStartPending || preStartDeleteMode) return;
   botStartPending = false; preStartDeleteMode = false;
+  playSound("start");
   updateBotPreStartUI();
   startClock();
   render();
@@ -2888,16 +3020,10 @@ async function squareClick(sq){
       }
       const movingPiece = game.get(selected);
       const moveRes = game.move({from:selected, to:sq, promotion});
-      if (checkCustomRepetition()) {
-        setTimeout(() => checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"), 50);
-        return;
-      }
+      const repeated = checkCustomRepetition();
       selected=null;
       hintArrow=null;
-      // Sound + animation
-      const isCapture = !!moveRes.captured;
-      const isCheck = game.in_check();
-      playSound(isCapture ? "capture" : (isCheck ? "check" : "move"));
+      playMoveSound(moveRes);
       if (movingPiece) startMoveAnimation(moveRes.from, sq, movingPiece);
       // The animation is disabled for mobile stability, so redraw synchronously.
       render();
@@ -2913,6 +3039,7 @@ async function squareClick(sq){
           updatedAt: serverTimestamp()
         });
       }
+      if(repeated){ setTimeout(() => checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"), 50); return; }
       if(game.game_over()){ checkGameOver(); return; }
       if(!isOnlineGame && !isLocal) {
         engineBusy = false;
@@ -2923,7 +3050,9 @@ async function squareClick(sq){
       return;
     }
   }
+  const prevSelected = selected;
   selected = p && p.color===(isLocal ? game.turn() : human) ? sq : null;
+  if(selected && selected !== prevSelected) playSound("select");
   render();
 }
 
@@ -3395,18 +3524,14 @@ function applyBotUci(uci){
   const moveObj = { from: uci.slice(0,2), to: uci.slice(2,4), promotion: uci[4] || "q" };
   try {
     const movingPiece = game.get(moveObj.from);
-    game.move(moveObj);
-    if (checkCustomRepetition()) {
-      checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
-      return;
-    }
+    const moveRes = game.move(moveObj);
+    const repeated = checkCustomRepetition();
     hintArrow = null;
-    const isCapture = !!game.history({verbose:true}).slice(-1)[0]?.captured;
-    const isCheck = game.in_check();
-    playSound(isCapture ? "capture" : (isCheck ? "check" : "move"));
+    playMoveSound(moveRes);
     if (movingPiece) startMoveAnimation(moveObj.from, moveObj.to, movingPiece);
     // startMoveAnimation is intentionally disabled on mobile; render must still run.
     render();
+    if (repeated) { checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"); return; }
     checkGameOver();
     setTimeout(startPonder, 40); // tới lượt bạn → Địa ngục bắt đầu nghĩ ké
   } catch {
@@ -3517,12 +3642,11 @@ function fallbackMove(){
       move=scored[0].m;
     }
   }
-  game.move(move);
-  if (checkCustomRepetition()) {
-    checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
-    return;
-  }
+  const moveRes = game.move(move);
+  const repeated = checkCustomRepetition();
+  playMoveSound(moveRes);
   render();
+  if (repeated) { checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"); return; }
   checkGameOver();
   setTimeout(startPonder, 40);
 }
@@ -3538,7 +3662,8 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
   stopPonder();
   if(!reviewMode && game.history().length > 0) $("reviewBtn").hidden = false; // hiện nút Xem lại ngay khi ván kết thúc, không chờ render()
   stopClock();
-  playSound("end");
+  const isDrawEnd = (!timeoutWinnerColor && !!forceReason) || game.in_stalemate() || game.in_threefold_repetition() || game.insufficient_material();
+  playSound(isDrawEnd ? "draw" : "end");
 
   if(isLocal){ // 2 người cùng máy: không tính Elo, không ghi lên server
     let winner = null, reason = "Hoà cờ";
@@ -3656,8 +3781,9 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
 $("undoBtn").onclick=()=>{
   if(engineBusy || isOnlineGame) return;
   stopPonder();
-  game.undo();
+  const undone = game.undo();
   if(!isLocal && game.turn()!==human) game.undo();
+  if(undone) playSound("undo");
   // Rebuild position counts from current history
   positionHistory = new Map();
   const tempGame = baseChess(game);
@@ -3679,39 +3805,22 @@ $("flipBtn").onclick=()=>{
   flipped=!flipped; render();
 };
 
-// Toàn màn hình bàn cờ + nút Thu nhỏ ở góc trên bên phải của bàn cờ.
-// Máy nào không hỗ trợ fullscreen thật cho thẻ div (một số trình duyệt di động)
-// thì vẫn phóng to bằng lớp phủ .fullscreen và thu nhỏ bằng nút ở góc.
-const boardShell = document.querySelector(".board-shell");
-const boardIsFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement || boardShell.classList.contains("fullscreen"));
-function syncFullscreenUI(){
-  const fs = boardIsFullscreen();
-  $("fullscreenExitBtn").hidden = !fs;
-  $("fullscreenBtn").textContent = fs ? "⤢ Thu nhỏ" : "⛶ Toàn màn hình";
-}
-async function enterBoardFullscreen(){
-  boardShell.classList.add("fullscreen");
-  syncFullscreenUI();
-  try{ await (boardShell.requestFullscreen ? boardShell.requestFullscreen() : boardShell.webkitRequestFullscreen?.()); }catch(e){}
-  syncFullscreenUI();
-  setTimeout(render, 80);
-}
-async function exitBoardFullscreen(){
-  boardShell.classList.remove("fullscreen");
-  try{ await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.()); }catch(e){}
-  syncFullscreenUI();
-  setTimeout(render, 80);
-}
-$("fullscreenBtn").onclick = () => { boardIsFullscreen() ? exitBoardFullscreen() : enterBoardFullscreen(); };
-$("fullscreenExitBtn").onclick = exitBoardFullscreen;
-const onFullscreenChange = () => {
-  if(!document.fullscreenElement && !document.webkitFullscreenElement) boardShell.classList.remove("fullscreen");
-  syncFullscreenUI();
-  setTimeout(render, 100);
+// Fullscreen
+$("fullscreenBtn").onclick = () => {
+  const shell = document.querySelector(".board-shell");
+  if (!document.fullscreenElement) {
+    shell.requestFullscreen?.() || shell.webkitRequestFullscreen?.();
+    shell.classList.add("fullscreen");
+  } else {
+    document.exitFullscreen?.();
+    shell.classList.remove("fullscreen");
+  }
 };
-document.addEventListener("fullscreenchange", onFullscreenChange);
-document.addEventListener("webkitfullscreenchange", onFullscreenChange);
-syncFullscreenUI();
+document.addEventListener("fullscreenchange", () => {
+  const shell = document.querySelector(".board-shell");
+  if (!document.fullscreenElement) shell.classList.remove("fullscreen");
+  setTimeout(render, 100);
+});
 
 // Đầu hàng: đấu bot + đấu online đều dùng được. Xác nhận = thua + trừ Elo như thường.
 $("resignBtn").onclick = async () => {
@@ -3776,10 +3885,11 @@ $("evalBtn").onclick=()=>{
 // 8. XEM LẠI TRẬN ĐẤU SAU KHI KẾT THÚC
 // ============================================================================
 const BADGES = {
-  brilliant:{sym:"!!",c:"#1bbfd0",name:"Thiên tài"}, great:{sym:"!",c:"#5b8bd9",name:"Tuyệt vời"},
-  best:{sym:"★",c:"#81b64c",name:"Tốt nhất"}, excellent:{sym:"✓",c:"#96bc4b",name:"Xuất sắc"},
-  good:{sym:"•",c:"#a3a98c",name:"Tốt"}, inacc:{sym:"?!",c:"#f0b429",name:"Không chính xác"},
-  mistake:{sym:"?",c:"#e58f2a",name:"Sai lầm"}, blunder:{sym:"??",c:"#ca3431",name:"Sai lầm nghiêm trọng"},
+  brilliant:{sym:"!!",c:"#1baca6",name:"Thiên tài"}, great:{sym:"!",c:"#5c8bb0",name:"Tuyệt vời"},
+  best:{sym:"★",c:"#81b64c",name:"Tốt nhất"}, excellent:{sym:"👍",c:"#96bc4b",name:"Xuất sắc"},
+  good:{sym:"✓",c:"#a3a98c",name:"Tốt"}, book:{sym:"📖",c:"#a88865",name:"Sách khai cuộc"},
+  inacc:{sym:"?!",c:"#f7c631",name:"Không chính xác"}, mistake:{sym:"?",c:"#e6912c",name:"Sai lầm"},
+  miss:{sym:"✕",c:"#e07a5f",name:"Bỏ lỡ"}, blunder:{sym:"??",c:"#ca3431",name:"Sai lầm nghiêm trọng"},
   del:{sym:"🗑",c:"#8e44ad",name:"Admin xoá quân"}
 };
 const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
@@ -3808,27 +3918,72 @@ function startReview(){
   const pushCuts = i => { while(ci < cuts.length && cuts[ci].n <= i){ const c = cuts[ci++]; items.push({ del:true, rep:!!c.rep, ft:c.f, san:c.rep ? "🔄" : "🗑", fen:c.fen, sq:c.sq, piece:c.t, pc:c.pc }); g = new Chess(c.fen); fens.push(g.fen()); } };
   hist.forEach((m, i) => { pushCuts(i); g.move(m.san); fens.push(g.fen()); items.push(m); });
   pushCuts(hist.length);
-  reviewJob = { fens, hist:items, i:0, res:[], cur:{} };
+  // Tan dung ket qua engine danh gia trong tran da tinh san, khoi tinh lai
+  const seeded = fens.map(f => {
+    const c = live.cache.get(lkey(f));
+    return c ? { s1:c.s1, s2:c.s2, best:c.best } : null;
+  });
+  reviewJob = { fens, hist:items, i:0, res:seeded, cur:{}, phase:1, refine:[], ri:0 };
   engineBusy = true;
   $("reviewModal").hidden = false; $("rvSummary").hidden = true; $("rvStart").hidden = true; $("rvProgress").hidden = false;
   engine.postMessage("ucinewgame");
   setFullStrength();
+  engine.postMessage("setoption name Hash value 128");
   engine.postMessage("setoption name MultiPV value 2");
   reviewNext();
 }
+function reviewMovetime(i, fen){
+  const pieces = (fen.split(" ")[0].match(/[a-zA-Z]/g) || []).length;
+  if(i <= 20) return 240; // khai cuoc: nhanh, phan lon la sach
+  if(pieces <= 12) return 560; // tan cuoc it quan: tinh ky hon
+  return 430;
+}
 function reviewNext(){
   const j = reviewJob;
+  if(j.phase === 2){
+    if(j.ri >= j.refine.length) return finishReview();
+    const idx = j.refine[j.ri];
+    $("rvFill").style.width = Math.round((70 + 30 * j.ri / Math.max(1, j.refine.length))) + "%";
+    $("rvPtxt").textContent = `Đang tính sâu các nước quan trọng ${j.ri}/${j.refine.length}…`;
+    j.cur = {};
+    engine.postMessage("position fen " + j.fens[idx]);
+    engine.postMessage("go depth 22 movetime 1400");
+    return;
+  }
   while(j.i < j.fens.length){
+    if(j.res[j.i]){ j.i++; continue; }
     const t = new Chess(j.fens[j.i]);
     if(!t.game_over()) break;
     j.res[j.i] = { s1: t.in_checkmate() ? -10000 : 0, s2: null, best: null }; j.i++;
   }
-  $("rvFill").style.width = Math.round(j.i / j.fens.length * 100) + "%";
+  $("rvFill").style.width = Math.round(j.i / j.fens.length * 70) + "%";
   $("rvPtxt").textContent = `Đang phân tích ${j.i}/${j.fens.length} vị trí…`;
-  if(j.i >= j.fens.length) return finishReview();
+  if(j.i >= j.fens.length){
+    // Vong hai: tinh sau cac the quanh nuoc gay bien dong lon, nuoc chieu het
+    // va nuoc hy sinh quan co the la Thien tai.
+    const cand = [];
+    for(let idx = 0; idx < j.hist.length; idx++){
+      const m = j.hist[idx];
+      if(m.del) continue;
+      const a = j.res[idx], b = j.res[idx + 1];
+      if(!a || !b) continue;
+      const loss = Math.max(0, winPct(a.s1) - winPct(-b.s1));
+      const sac = loss <= 5 && isSac(j.fens[idx + 1], m);
+      if(loss >= 8 || Math.abs(a.s1) >= 9000 || Math.abs(b.s1) >= 9000 || sac){
+        cand.push({ idx, score: loss + (sac ? 6 : 0) });
+      }
+    }
+    cand.sort((x, y) => y.score - x.score);
+    const set = new Set();
+    cand.slice(0, 14).forEach(c => { set.add(c.idx); set.add(c.idx + 1); });
+    j.refine = [...set].filter(i => { try{ return !new Chess(j.fens[i]).game_over(); }catch(e){ return false; } }).sort((x, y) => x - y);
+    j.phase = 2; j.ri = 0;
+    if(!j.refine.length) return finishReview();
+    return reviewNext();
+  }
   j.cur = {};
   engine.postMessage("position fen " + j.fens[j.i]);
-  engine.postMessage("go movetime 300");
+  engine.postMessage("go depth 18 movetime " + reviewMovetime(j.i, j.fens[j.i]));
 }
 function reviewLine(line){
   const j = reviewJob;
@@ -3839,8 +3994,10 @@ function reviewLine(line){
     else if(cp) j.cur[pv] = Number(cp[1]);
   } else if(line.startsWith("bestmove")){
     const b = line.split(" ")[1];
-    j.res[j.i] = { s1: j.cur[1] ?? 0, s2: j.cur[2] ?? null, best: (b && b !== "(none)") ? b : null };
-    j.i++; reviewNext();
+    const result = { s1: j.cur[1] ?? 0, s2: j.cur[2] ?? null, best: (b && b !== "(none)") ? b : null };
+    if(j.phase === 2){ j.res[j.refine[j.ri]] = result; j.ri++; }
+    else { j.res[j.i] = result; j.i++; }
+    reviewNext();
   }
 }
 function stopReviewJob(){
@@ -3852,22 +4009,30 @@ function finishReview(){
   const j = reviewJob; reviewJob = null; engineBusy = false;
   engine.postMessage("setoption name MultiPV value 1");
   const evals = j.res.map((r, i) => j.fens[i].split(" ")[1] === "w" ? r.s1 : -r.s1);
+  // Luu lai vao cache de lan xem sau / danh gia trong tran dung tiep
+  j.res.forEach((r, i) => { if(r) live.cache.set(lkey(j.fens[i]), r); });
+  while(live.cache.size > 500){ const first = live.cache.keys().next().value; live.cache.delete(first); }
+  const sansSoFar = [];
+  let bookBroken = false;
   const moves = j.hist.map((m, idx) => {
-    if(m.del) return { side:null, san:m.san, k:"del", del:true, rep:m.rep, ft:m.ft, piece:m.piece, pc:m.pc, sq:m.sq, bestSan:null, acc:null };
+    if(m.del){ bookBroken = true; return { side:null, san:m.san, k:"del", del:true, rep:m.rep, ft:m.ft, piece:m.piece, pc:m.pc, sq:m.sq, bestSan:null, acc:null, loss:0 }; }
     const a = j.res[idx], b = j.res[idx + 1];
-    const wB = winPct(a.s1), wA = winPct(-b.s1), loss = Math.max(0, wB - wA);
-    const uci = m.from + m.to + (m.promotion || "");
-    let k = (loss <= 0.5 || uci === a.best) ? "best" : loss <= 2 ? "excellent" : loss <= 5 ? "good" : loss <= 10 ? "inacc" : loss <= 20 ? "mistake" : "blunder";
-    if((k === "best" || k === "excellent") && wB < 90 && wA >= 45 && isSac(j.fens[idx + 1], m)) k = "brilliant";
-    else if(k === "best" && a.s2 != null && wB - winPct(a.s2) >= 15) k = "great";
+    sansSoFar.push(m.san);
+    const c = classifyMove(a, b, m, j.fens[idx + 1], { sans: sansSoFar.slice(), idx: sansSoFar.length - 1, off: bookBroken ? 1 : 0 });
     let bestSan = null;
-    if(a.best && uci !== a.best){ try { const r = new Chess(j.fens[idx]).move({from:a.best.slice(0,2), to:a.best.slice(2,4), promotion:a.best[4] || "q"}); bestSan = r ? r.san : null; } catch(e){} }
-    return { side:m.color, san:m.san, k, bestSan, acc:Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)) };
+    if(a.best && c.uci !== a.best){ try { const r = new Chess(j.fens[idx]).move({from:a.best.slice(0,2), to:a.best.slice(2,4), promotion:a.best[4] || "q"}); bestSan = r ? r.san : null; } catch(e){} }
+    return { side:m.color, san:m.san, k:c.k, bestSan, acc:c.acc, loss:c.loss };
   });
   reviewData = { moves, evals, hist:j.hist, fens:j.fens };
   const cnt = {w:{}, b:{}}, acc = {w:[], b:[]};
-  moves.forEach(m => { if(m.del) return; cnt[m.side][m.k] = (cnt[m.side][m.k] || 0) + 1; acc[m.side].push(m.acc); });
-  const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "–";
+  moves.forEach(m => { if(m.del) return; cnt[m.side][m.k] = (cnt[m.side][m.k] || 0) + 1; acc[m.side].push(m); });
+  // Do chinh xac co trong so: nuoc lam bien dong the co cang lon cang tinh nang
+  const avg = list => {
+    if(!list.length) return "–";
+    let sw = 0, sa = 0;
+    list.forEach(m => { const w = 1 + Math.min(2.5, (m.loss || 0) / 12); sw += w; sa += m.acc * w; });
+    return (sa / sw).toFixed(1);
+  };
   let h = `<div class="rv-row rv-head"><span></span><b>Trắng</b><b>Đen</b></div><div class="rv-row"><span>Độ chính xác</span><b>${avg(acc.w)}%</b><b>${avg(acc.b)}%</b></div>`;
   Object.keys(BADGES).filter(k => k !== "del").forEach(k => { h += `<div class="rv-row"><span><i class="rv-dot" style="background:${BADGES[k].c}">${BADGES[k].sym}</i>${BADGES[k].name}</span><b>${cnt.w[k] || 0}</b><b>${cnt.b[k] || 0}</b></div>`; });
   $("rvSummary").innerHTML = h;
@@ -3881,6 +4046,7 @@ function exitReview(){
 }
 function gotoPly(k){
   const d = reviewData, n = d.hist.length;
+  const prevPly = reviewPly;
   reviewPly = Math.max(0, Math.min(n, k));
   let g = new Chess(); const rcaps = [];
   for(let i = 0; i < reviewPly; i++){
@@ -3895,10 +4061,18 @@ function gotoPly(k){
   checkCustomRepetition();
   selected = null; hintArrow = null; render();
   const m = reviewPly > 0 ? d.moves[reviewPly - 1] : null, B = m && BADGES[m.k], ev = d.evals[reviewPly];
+  if(reviewMode && m && reviewPly !== prevPly) {
+    if(m.del) playSound(m.rep ? "move" : "capture");
+    else playMoveSound({ san: m.san, captured: m.san.includes("x") ? "p" : null, flags: m.san.startsWith("O-O") ? "k" : "", promotion: m.san.includes("=") ? "q" : null });
+  }
   $("rvBadge").hidden = !m;
   if(m){ $("rvBadge").textContent = B.sym; $("rvBadge").style.background = B.c; { const f = d.fens[reviewPly - 1].split(" "); $("rvMove").textContent = m.del ? (m.rep ? `🔄 Admin đổi ${glyph[m.pc][m.ft || "p"]} → ${glyph[m.pc][m.piece]} ở ${m.sq}` : `🗑 Admin xoá ${glyph[m.pc][m.piece]} ở ${m.sq}`) : `${f[5]}${f[1] === "w" ? "." : "…"} ${m.san}`; } $("rvName").textContent = m.rep ? "Admin đổi quân" : B.name; $("rvName").style.color = B.c; }
   else { $("rvMove").textContent = "Vị trí xuất phát"; $("rvName").textContent = ""; }
   let sub = `Đánh giá: ${Math.abs(ev) >= 9000 ? "Chiếu hết" : (ev > 0 ? "+" : "") + (ev / 100).toFixed(2)} · ${reviewPly}/${n}`;
+  if(m && m.k === "brilliant") sub += " · Hy sinh quân mà vẫn giữ thế tốt";
+  else if(m && m.k === "great") sub += " · Nước then chốt duy nhất";
+  else if(m && m.k === "book") sub += " · Đúng lý thuyết khai cuộc";
+  else if(m && m.k === "miss") sub += " · Bỏ lỡ cơ hội thắng";
   if(m && m.bestSan) sub += ` · Nước tốt hơn: ${m.bestSan}`;
   $("rvSub").textContent = sub;
 }
@@ -3916,8 +4090,6 @@ function startClock(){
   if(!clockSeconds) return;
   clockTimer=setInterval(()=>{
     if(game.game_over()) { stopClock(); return; }
-    if(matchRecorded) return;
-    if(isOnlineGame && onlineRoomData && !onlineRoomData.guest) return; // chờ đối thủ vào phòng: đồng hồ chưa chạy
     const side = game.turn(); // luôn dùng lượt thật từ vị trí hiện tại
     if(remaining[side] > 0) remaining[side]--;
     updateClock(); if(remaining[side] % 5 === 0) saveGame(); // đồng hồ: 5s lưu 1 lần thay vì mỗi giây
@@ -4040,11 +4212,9 @@ function askInviteOptions(friendName){
 }
 
 async function inviteFriendToPlay(friendUid, friendName, btnEl) {
-  if(matchLocked()){ matchLockNotice(); return; }
   if(!fbReady || !user) { $("authModal").classList.add("open"); return; }
   const opts = await askInviteOptions(friendName);
   if(!opts) return;
-  if(matchLocked()){ matchLockNotice(); return; }
   const hostColor = opts.color === "r" ? (Math.random() < 0.5 ? "w" : "b") : opts.color;
   const origText = btnEl.textContent;
   btnEl.disabled = true;
@@ -4096,7 +4266,6 @@ async function inviteFriendToPlay(friendUid, friendName, btnEl) {
 }
 
 async function acceptGameInvite(fromUid, invData) {
-  if(matchLocked()){ matchLockNotice(); return; }
   if(!fbReady || !user) return;
   try {
     const r = ref(db, `rooms/${invData.roomId}`);
@@ -4107,10 +4276,6 @@ async function acceptGameInvite(fromUid, invData) {
       return;
     }
     const val = s.val();
-    if(val.status === "cancelled" || val.status === "resigned") {
-      alert("Phòng đấu này đã bị huỷ.");
-      return;
-    }
     if(val.guest && val.guest !== user.uid && val.host !== user.uid) {
       alert("Phòng này đã đủ 2 người chơi.");
       return;
@@ -4231,6 +4396,7 @@ $("addFriendBtn").onclick=async()=>{
 function subscribeRoom(id, myColor) {
   if(roomUnsub) roomUnsub();
   let clockSynced = false;
+  let firstRoomSnap = true, startSoundPlayed = false;
   isOnlineGame = true; isLocal = false;
   matchRecorded = false;
   $("resignBtn").hidden = false;
@@ -4248,14 +4414,8 @@ function subscribeRoom(id, myColor) {
     if(!snap.exists()) return;
     const data = snap.val();
     onlineRoomData = data;
-
-    if(data.status === "cancelled" && !matchRecorded) {
-      matchRecorded = true; isOnlineGame = false; onlineRoomData = null;
-      stopClock(); updateMatchLock();
-      $("gameStatus").textContent = "Phòng đấu đã bị huỷ.";
-      $("resignBtn").hidden = true; $("forceBotBtn").hidden = true;
-      return;
-    }
+    const isFirstRoomSnap = firstRoomSnap; firstRoomSnap = false;
+    const prevHistLen = game.history().length;
 
     // Phát hiện đầu hàng từ đối thủ
     if(data.status === "resigned" && data.winner && !matchRecorded) {
@@ -4287,9 +4447,11 @@ function subscribeRoom(id, myColor) {
     // Admin đã xoá quân trong phòng: dựng lại ván từ FEN sau khi xoá (kèm lịch sử cũ + quân đã ăn)
     const dAdm = data.adm && typeof data.adm.fen === "string"
       ? { id:data.adm.id, fen:data.adm.fen, pre:data.adm.pre || [], preV:data.adm.preV || [], caps:data.adm.caps || [], cuts:data.adm.cuts || [] } : null;
+    let admApplied = false;
     if(dAdm && (!game._adm || game._adm.id !== dAdm.id)){
       game = patchAdminHistory(new Chess(), dAdm);
       positionHistory = new Map(); selected = null; hintArrow = null; drawCache = null;
+      admApplied = true;
       playSound("capture");
     }
     if(data.pgn) {
@@ -4302,13 +4464,21 @@ function subscribeRoom(id, myColor) {
       render();
       if(game.game_over()) checkGameOver();
     }
+    const histNow = game.history({verbose:true});
+    const lastMove = histNow[histNow.length - 1];
+    if(!startSoundPlayed && data.host && data.guest && data.status !== "resigned") {
+      startSoundPlayed = true;
+      if(histNow.length === 0) playSound("start");
+    }
+    if(!isFirstRoomSnap && !admApplied && histNow.length > prevHistLen && lastMove && lastMove.color !== human) {
+      playMoveSound(lastMove);
+    }
     const oppName = data.host === (user && user.uid) ? (data.guestName || (data.guest ? "Đối thủ Online" : "⏳ Đang chờ bạn bè vào...")) : (data.hostName || "Chủ phòng");
     $("topName").textContent = oppName;
   });
 }
 
 $("createRoomBtn").onclick=async()=>{
-  if(matchLocked()){ matchLockNotice(); return; }
   if(!fbReady||!user){ $("authModal").classList.add("open"); alert("Đăng nhập để tạo phòng online."); return; }
   const r=push(ref(db,"rooms"));
   roomId=r.key;
@@ -4332,7 +4502,6 @@ $("createRoomBtn").onclick=async()=>{
 };
 
 $("joinRoomBtn").onclick=async()=>{
-  if(matchLocked()){ matchLockNotice(); return; }
   if(!fbReady||!user){ $("authModal").classList.add("open"); alert("Đăng nhập để tham gia phòng."); return; }
   const id=$("roomCode").value.trim();
   if(!id) return;
@@ -4340,7 +4509,6 @@ $("joinRoomBtn").onclick=async()=>{
     const r=ref(db,`rooms/${id}`), s=await get(r);
     if(!s.exists()) throw Error("Không tìm thấy mã phòng này.");
     const val = s.val();
-    if(val.status === "cancelled" || val.status === "resigned") throw Error("Phòng này đã bị huỷ.");
     if(val.guest && val.guest !== user.uid && val.host !== user.uid) throw Error("Phòng đã đủ 2 người.");
     if(val.host !== user.uid) {
       await update(r,{
@@ -4360,40 +4528,30 @@ $("joinRoomBtn").onclick=async()=>{
 // GIAO DIỆN MỚI: bảng chọn bot, điều hướng, ĐẤU ONLINE TOÀN CẦU (ghép trận)
 // ============================================================================
 const sheetEl = $("botSheet");
-const openSheet = () => { if(matchLocked()){ matchLockNotice(); return; } if(mode === "local") mode = "easy"; syncLocalUI(); $("colorChoice").disabled = false; sheetEl.hidden = false; };
+const openSheet = () => { if(mode === "local") mode = "easy"; syncLocalUI(); $("colorChoice").disabled = false; sheetEl.hidden = false; };
 const closeSheet = () => { sheetEl.hidden = true; };
 $("cardBot").onclick = openSheet;
 $("bsClose").onclick = closeSheet; $("bsDim").onclick = closeSheet;
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeSheet(); if(!mm.on) $("mmOv").hidden = true; } });
 document.querySelectorAll(".lvl").forEach(b => b.addEventListener("click", () => { closeSheet(); startGame(); }));
 document.querySelector('.card2[data-mode="local"]').addEventListener("click", () => startGame());
-$("navPlay").onclick = () => { if(matchLocked() || game.history().length) tab("game"); else { tab("home"); openSheet(); } };
+$("navPlay").onclick = () => { if(game.history().length || gameInProgress()) tab("game"); else { tab("home"); openSheet(); } };
 $("gearBtn").onclick = () => tab("profile");
 $("avatarBtn").onclick = () => { if(user) tab("profile"); else $("authModal").classList.add("open"); };
 
-const mm = { on:false, time:600, t0:0, busy:false, joining:false, last:null, offMe:null, offQ:null, hb:null, tick:null, flex:false };
-const MM_ELO_RANGE = 200; // khong tich lech hang: chi ghep chenh toi da 200 Elo
+const mm = { on:false, time:600, t0:0, busy:false, joining:false, last:null, offMe:null, offQ:null, hb:null, tick:null };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtMin = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 $("mmGlobe").src = document.querySelector("#cardOnline img").src;
 function mmUI(searching){
   $("mmPick").hidden = searching; $("mmWait").hidden = !searching;
   $("mmTitle").textContent = searching ? "Đang tìm đối thủ..." : "Đấu Online";
-  $("mmSub").textContent = searching ? `Ghép trận toàn cầu · ${Math.round(mm.time / 60)} phút mỗi bên · ${mm.flex ? "⚖️ Lệch hạng" : "±" + MM_ELO_RANGE + " Elo"}` : "Ghép trận toàn cầu · chọn thời gian mỗi bên";
+  $("mmSub").textContent = searching ? `Ghép trận toàn cầu · ${Math.round(mm.time / 60)} phút mỗi bên` : "Ghép trận toàn cầu · chọn thời gian mỗi bên";
   $("mmCancel").textContent = searching ? "Huỷ tìm trận" : "Đóng";
 }
-const mmFlexEl = $("mmFlex");
-function syncMmHint(){
-  $("mmHint").textContent = mmFlexEl.checked
-    ? "Đang bật lệch hạng: gặp bất kỳ ai cùng thời gian. Nếu chênh trên 200 Elo, đối thủ cũng phải tích ô này."
-    : "Mặc định chỉ ghép người chênh tối đa 200 Elo và chọn cùng thời gian.";
-}
-try{ mmFlexEl.checked = localStorage.getItem("mmFlex") === "1"; }catch(e){}
-syncMmHint();
-mmFlexEl.onchange = () => { try{ localStorage.setItem("mmFlex", mmFlexEl.checked ? "1" : "0"); }catch(e){} syncMmHint(); };
 $("cardOnline").onclick = () => {
-  if(matchLocked()){ matchLockNotice(); return; }
   if(!fbReady || !user){ $("authModal").classList.add("open"); return; }
+  if(gameInProgress()){ alert("Bạn đang có ván dở. Hãy kết thúc ván hiện tại trước."); return; }
   mmUI(false); $("mmOv").hidden = false;
 };
 $("mmChips").querySelectorAll("button").forEach(b => b.onclick = () => mmStart(Number(b.dataset.t)));
@@ -4407,17 +4565,14 @@ $("mmCustom").addEventListener("keydown", e => { if(e.key === "Enter") mmCustomG
 $("mmCancel").onclick = async () => { await mmCleanup(); $("mmOv").hidden = true; };
 
 async function mmStart(time){
-  if(matchLocked()){ matchLockNotice(); return; }
-  if(mm.on) return;
   mm.on = true; mm.time = time; mm.t0 = Date.now(); mm.busy = false; mm.joining = false; mm.last = null;
-  mm.flex = !!$("mmFlex").checked;
   const meRef = ref(db, `mm/queue/${user.uid}`);
   const elo = allUsersCache[user.uid]?.profile?.elo ?? 1000;
   try{
-    await set(meRef, { uid:user.uid, name:user.displayName || user.email.split("@")[0], elo, time, flex:mm.flex, ts:Date.now() });
+    await set(meRef, { uid:user.uid, name:user.displayName || user.email.split("@")[0], elo, time, ts:Date.now() });
     onDisconnect(meRef).remove();
   }catch(e){ mm.on = false; alert("Không vào được hàng chờ: " + e.message + "\n(Kiểm tra Firebase Rules cho nhánh mm/queue)"); return; }
-  mmUI(true); $("mmElo").textContent = `Elo của bạn: ${elo} · ${mm.flex ? "⚖️ Ghép lệch hạng" : "Ghép ±" + MM_ELO_RANGE + " Elo"}`; $("mmTimer").textContent = "0:00";
+  mmUI(true); $("mmElo").textContent = `Elo của bạn: ${elo}`; $("mmTimer").textContent = "0:00";
   mm.offMe = onValue(meRef, snap => { const v = snap.val(); if(mm.on && v && v.roomId && v.roomId !== "hosting") mmJoin(v.roomId); });
   mm.offQ = onValue(ref(db, "mm/queue"), snap => { mm.last = snap.val() || {}; mmTry(); });
   mm.hb = setInterval(() => { if(mm.on) update(meRef, { ts:Date.now() }).catch(() => {}); }, 10000);
@@ -4439,11 +4594,7 @@ async function mmTry(){
   if(!mm.on || mm.busy || mm.joining || !mm.last) return;
   const now = Date.now(), waited = now - mm.t0, me = mm.last[user.uid];
   if(!me || me.roomId) return;
-  // Du dieu kien ghep: cung thoi gian, con song, va (chenh <= 200 Elo
-  // hoac CA HAI cung tich Ghep lech hang). Nguoi khong tich khong bi ep
-  // gap doi thu lech Elo xa chi vi phia kia tich.
-  const eloOk = c => Math.abs((c.elo || 1000) - (me.elo || 1000)) <= MM_ELO_RANGE || (!!me.flex && !!c.flex);
-  const cands = Object.values(mm.last).filter(c => c && c.uid && c.uid !== user.uid && !c.roomId && c.time === mm.time && now - (c.ts || 0) < 30000 && eloOk(c) && (c.uid > user.uid || waited > 8000));
+  const cands = Object.values(mm.last).filter(c => c && c.uid && c.uid !== user.uid && !c.roomId && c.time === mm.time && now - (c.ts || 0) < 30000 && (c.uid > user.uid || waited > 8000));
   if(!cands.length) return;
   cands.sort((a, b) => Math.abs((a.elo || 1000) - (me.elo || 1000)) - Math.abs((b.elo || 1000) - (me.elo || 1000)));
   mm.busy = true;
