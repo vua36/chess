@@ -1452,29 +1452,69 @@ function sfxTone(t, f, g, d) {
 const SFX = {
   move:    t => sfxHit(t, 950, 0.36, 0.05, { low: 170, lg: 0.5 }),
   capture: t => { sfxHit(t, 1250, 0.46, 0.065, { low: 130, lg: 0.8, n: 1.2 }); sfxHit(t + 0.045, 900, 0.2, 0.05, { low: 150, lg: 0.3 }); },
-  castle:  t => { sfxHit(t, 880, 0.34, 0.05, { low: 160, lg: 0.5 }); sfxHit(t + 0.09, 1050, 0.38, 0.05, { low: 170, lg: 0.5 }); },
-  promote: t => { sfxHit(t, 1150, 0.4, 0.06, { low: 140, lg: 0.6 }); sfxTone(t + 0.05, 1318, 0.11, 0.18); sfxTone(t + 0.1, 1760, 0.08, 0.2); },
-  check:   t => { sfxHit(t, 1050, 0.42, 0.06, { low: 150, lg: 0.7 }); sfxTone(t + 0.05, 784, 0.1, 0.17); },
   start:   t => { sfxTone(t, 370, 0.22, 0.18); sfxHit(t, 700, 0.18, 0.04, { low: 120, lg: 0.4 }); },
   end:     t => { sfxTone(t, 660, 0.2, 0.17); sfxTone(t + 0.13, 495, 0.2, 0.24); },
   draw:    t => { sfxTone(t, 620, 0.18, 0.15); sfxTone(t + 0.14, 620, 0.18, 0.2); },
   mate:    t => { sfxTone(t, 740, 0.2, 0.15); sfxTone(t + 0.12, 620, 0.2, 0.15); sfxTone(t + 0.24, 494, 0.22, 0.32); }
 };
-// Chọn loại tiếng theo nước vừa đi (mv = nước verbose của chess.js, g = thế cờ SAU nước đó)
-function sfxFor(mv, g) {
-  if (!mv) return "move";
-  const f = mv.flags || "";
-  try { if (g && g.in_checkmate()) return mv.captured ? "capture" : "move"; } catch(e) {} // chiếu hết: tiếng kết thúc sẽ phát sau
-  try { if (g && g.in_check()) return "check"; } catch(e) {}
-  if (mv.promotion || f.includes("p")) return "promote";
-  if (f.includes("k") || f.includes("q")) return "castle";
-  if (mv.captured || f.includes("c") || f.includes("e")) return "capture";
-  return "move";
+// Tiếng nhấc quân, lướt và chạm bàn dùng chung thời lượng với chuyển động.
+function moveDuration(){
+  return reducedMotion.matches ? 0 : boardSkin==="future" ? 340 : ANIM_DURATION;
+}
+function sfxGlide(t,d,f){
+  const osc=audioCtx.createOscillator(), env=audioCtx.createGain();
+  osc.frequency.setValueAtTime(f,t);
+  osc.frequency.exponentialRampToValueAtTime(f*2.4,t+d*.72);
+  osc.frequency.exponentialRampToValueAtTime(f*1.5,t+d);
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(.044,t+d*.48);
+  env.gain.linearRampToValueAtTime(0,t+d);
+  osc.connect(env); env.connect(sfxMaster);
+  osc.start(t); osc.stop(t+d);
+}
+const promotionNotes={
+  q:[523.25,659.25,784,1046.5],
+  r:[261.63,392,523.25],
+  b:[659.25,987.77,1318.51],
+  n:[392,587.33,493.88,784]
+};
+function moveSound(mv, duration){
+  const future=boardSkin==="future";
+  const pitch=({p:1160,n:940,b:1030,r:750,q:865,k:685}[mv.piece] || 950);
+  const capture=mv.captured || /[ce]/.test(mv.flags);
+  const castle=/[kq]/.test(mv.flags);
+  const notes=promotionNotes[mv.promotion];
+  return t=>{
+    const land=t+duration;
+    if(duration){
+      sfxHit(t,pitch*1.18,.13,.037,{n:.68});
+      if(future) sfxGlide(t,duration,pitch*.28);
+    }
+    if(capture) sfxHit(Math.max(t,land-.048),1380,.31,.059,{n:1.35,low:115});
+    const f=pitch*(.985+.03*Math.random());
+    sfxHit(land,f,capture ? .39:.3,.073,{low:capture?105:f*.17,n:future ? .45:.88});
+    if(castle) sfxHit(land+.098,755,.33,.075,{low:124});
+    if(notes){
+      notes.forEach((hz,i)=>{
+        const at=land+i*.084;
+        sfxTone(at,hz,.116,.51);
+        sfxTone(at+.018,hz*2.007,.032,.36);
+      });
+    } else if(future){
+      sfxTone(land,pitch*.56,.078,.215);
+    }
+    if(mv.san?.includes("+")){
+      const cue=land+(notes ? .37:castle ? .15:.055);
+      sfxTone(cue,587.33,.105,.19);
+      sfxTone(cue+.079,880,.09,.26);
+    }
+  };
 }
 function playSound(type = "move", delay = 0) {
   initAudio();
   if (!audioCtx || !sfxMaster) return;
-  const fire = () => { try { (SFX[type] || SFX.move)(audioCtx.currentTime + 0.004 + delay); } catch(e) {} };
+  const effect = typeof type==="function" ? type : SFX[type] || SFX.move;
+  const fire = () => { try { effect(audioCtx.currentTime + 0.004 + delay); } catch(e) {} };
   if (audioCtx.state === "running") fire();
   else { const born = performance.now(); try { audioCtx.resume().then(() => { if (performance.now() - born < 700) fire(); }).catch(() => {}); } catch(e) {} }
 }
@@ -1814,7 +1854,8 @@ function startMoveAnimation(move) {
   animating=null;
   const {from,to,color,piece}=move;
   const future=boardSkin==="future";
-  const duration=reducedMotion.matches ? 0 : future ? 340 : ANIM_DURATION;
+  const duration=moveDuration();
+  playSound(moveSound(move,duration/1000));
   if(move.promotion) promotionCrest(move,duration);
   if(!duration) return;
   animating={from,to,piece:{color,type:piece},future,start:performance.now(),duration,fen:game.fen()};
@@ -3530,7 +3571,6 @@ async function squareClick(sq){
       // Sound + animation
       const isCapture = !!moveRes.captured;
       const isCheck = game.in_check();
-      playSound(sfxFor(moveRes, game));
       startMoveAnimation(moveRes);
       render();
       if(isOnlineGame && roomId && fbReady) {
@@ -4034,7 +4074,6 @@ function applyBotUci(uci){
     hintArrow = null;
     const isCapture = !!game.history({verbose:true}).slice(-1)[0]?.captured;
     const isCheck = game.in_check();
-    playSound(sfxFor(game.history({verbose:true}).slice(-1)[0], game));
     startMoveAnimation(played);
     render();
     checkGameOver();
@@ -4152,7 +4191,6 @@ function fallbackMove(){
     checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
     return;
   }
-  try{ playSound(sfxFor(game.history({verbose:true}).slice(-1)[0], game)); }catch(e){}
   render();
   checkGameOver();
   setTimeout(startPonder, 40);
@@ -4178,7 +4216,9 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
     let endSnd = "end";
     if(game.in_checkmate() && !timeoutWinnerColor) endSnd = "mate";
     else if((forceReason && /Hoà/.test(forceReason)) || (!timeoutWinnerColor && !forceReason && game.game_over())) endSnd = "draw";
-    playSound(endSnd, 0.14);
+    const remaining=animating ? Math.max(0,animating.start+animating.duration-performance.now())/1000 : 0;
+    const last=game.history({verbose:true}).at(-1);
+    playSound(endSnd, remaining+(last?.promotion ? .56 : .14));
   }
 
   if(isLocal){ // 2 người cùng máy: không tính Elo, không ghi lên server
@@ -4519,7 +4559,7 @@ function gotoPly(k, snd){
   positionHistory = new Map();
   checkCustomRepetition();
   selected = null; hintArrow = null; render();
-  if(snd && reviewPly > 0 && !d.hist[reviewPly - 1].del){ try{ const lm = g.history({verbose:true}).slice(-1)[0]; if(lm) playSound(sfxFor(lm, g)); }catch(e){} }
+  if(snd && reviewPly > 0 && !d.hist[reviewPly - 1].del){ try{ const lm = g.history({verbose:true}).slice(-1)[0]; if(lm) playSound(moveSound(lm,0)); }catch(e){} }
   const m = reviewPly > 0 ? d.moves[reviewPly - 1] : null, B = m && BADGES[m.k], ev = d.evals[reviewPly];
   $("rvBadge").hidden = !m;
   if(m){ $("rvBadge").textContent = B.sym; $("rvBadge").style.background = B.c; { const f = d.fens[reviewPly - 1].split(" "); $("rvMove").textContent = m.del ? (m.rep ? `🔄 Admin đổi ${glyph[m.pc][m.ft || "p"]} → ${glyph[m.pc][m.piece]} ở ${m.sq}` : `🗑 Admin xoá ${glyph[m.pc][m.piece]} ở ${m.sq}`) : `${f[5]}${f[1] === "w" ? "." : "…"} ${m.san}`; } $("rvName").textContent = m.rep ? "Admin đổi quân" : B.name; $("rvName").style.color = B.c; }
@@ -4908,7 +4948,7 @@ function subscribeRoom(id, myColor) {
       if(!game.load_pgn(data.pgn) && dAdm) game.load(data.fen);
       if(rejoinPending){ rejoinPending = false; try{ rebuildPositionHistory(); }catch(e){} }
       if(dAdm) renderCaptured();
-      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human){ startMoveAnimation(lm); playSound(sfxFor(lm, game)); } }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
+      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human){ startMoveAnimation(lm); } }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
       render();
       if(game.game_over()) checkGameOver();
     } else if(data.fen && data.fen !== game.fen()) {
@@ -5350,7 +5390,7 @@ function drawReplay(snd){
   const { h, ply } = hv, g = new Chess(), vh = [];
   for(let i = 0; i < ply; i++) vh.push(g.move(h.moves[i]));
   const last = vh[vh.length - 1], bd = g.board(), flip = h.human === "b";
-  if(snd && last) playSound(sfxFor(last, g));
+  if(snd && last) playSound(moveSound(last,0));
   let sq = "";
   for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++){
     const rr = flip ? 7 - r : r, cc = flip ? 7 - c : c, p = bd[rr][cc], name = "abcdefgh"[cc] + (8 - rr);
