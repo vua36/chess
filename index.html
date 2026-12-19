@@ -650,7 +650,6 @@ main{width:auto!important;max-width:1560px!important;margin:0 auto 0 92px!import
 body.in-match .tabs button,body.in-match .brand{pointer-events:none!important;opacity:.32!important;filter:grayscale(.85)!important;cursor:not-allowed}
 </style>
 <style>
-.human-toggle{display:flex;align-items:flex-start;gap:10px;margin-top:4px;padding:11px 12px;border:1px solid #ef444455;border-radius:12px;background:linear-gradient(145deg,#241219,#120d12);cursor:pointer}.human-toggle input{width:18px;height:18px;accent-color:#ef4444;margin:2px 0 0;flex:none}.human-toggle b{display:block;color:#ffb0b0;font-size:13px}.human-toggle small{display:block;color:#a8959b;font-size:11px;margin-top:2px}body.human-like .playerbar:has(.thinking){border-color:#ef444488}
 #liveRow{margin:8px 0 0;padding:10px 12px;border:1px solid #6a6ab155;border-radius:12px;background:#151a32}
 #liveRow .live-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #liveRow .live-title{font-size:11px;letter-spacing:1px;font-weight:800;color:#8fddff;text-transform:uppercase}
@@ -670,6 +669,24 @@ body.in-match .tabs button,body.in-match .brand{pointer-events:none!important;op
 #home .rival-card.selected .rival-start:hover{filter:brightness(1.1);transform:translateY(-1px)}
 @keyframes rvPulse{50%{box-shadow:0 0 32px #52ddffaa,inset 0 1px #ffffff88}}
 @media(prefers-reduced-motion:reduce){#home .rival-card.selected .rival-start{animation:none}}
+</style>
+<style>
+/* Chế độ 2 người cùng máy */
+#home .local-card{position:relative;display:flex;align-items:center;gap:18px;width:100%;margin:16px 0 0;padding:16px 20px;text-align:left;border-radius:17px;border:1px solid #ffffff1c;background:linear-gradient(145deg,#1a2347,#11172e);color:#f3f5ff}
+#home .local-card:hover{border-color:#71eaff;transform:translateY(-3px);box-shadow:0 14px 34px #0007,0 0 24px #52ddff22}
+#home .local-card.selected{border-color:#71eaff;box-shadow:0 0 0 1px #71eaff77,0 14px 34px #0007,0 0 28px #52ddff24}
+#home .local-ico{flex:none;display:flex;align-items:center;gap:8px;font-size:40px;line-height:1;color:#dfe8ff}
+#home .local-ico i{font:900 12px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:1px;color:#71eaff;border:1px solid #71eaff77;border-radius:20px;padding:3px 8px}
+#home .local-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#home .local-no{font-size:9px;letter-spacing:1.3px;color:#aab5d3}
+#home .local-txt strong{font:850 20px Inter,system-ui,sans-serif;letter-spacing:-.4px}
+#home .local-txt small{color:#aab5d0;font-size:12px;line-height:1.45}
+#home .local-card .rv-pick{flex:none;font-size:10px;letter-spacing:1px;color:#86eaff}
+#home .local-card.selected .rv-pick{display:none}
+#home .local-card .rival-start{display:none!important}
+#home .local-card.selected .rival-start{display:flex!important;flex:none;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 18px;border-radius:12px;background:linear-gradient(135deg,#71eaff,#4d9bff);color:#06142a;font-weight:900;font-size:13px;cursor:pointer}
+#home .local-card.selected .rival-start:hover{filter:brightness(1.1)}
+@media(max-width:600px){#home .local-card{flex-wrap:wrap;gap:10px;padding:13px}#home .local-ico{font-size:30px}#home .local-card.selected .rival-start{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -753,12 +770,18 @@ body.in-match .tabs button,body.in-match .brand{pointer-events:none!important;op
       <span class="hell-stamp">MAX</span>
     </button>
   </div>
+  <button class="local-card" data-mode="local" type="button">
+    <span class="local-ico" aria-hidden="true">♔<i>VS</i>♚</span>
+    <span class="local-txt"><span class="local-no">05 / LOCAL DUEL</span><strong>2 người chơi</strong><small>Hai người thay phiên đi trên cùng một thiết bị · Không cần đăng nhập · Không tính Elo</small></span>
+    <b class="rv-pick">CHỌN CHẾ ĐỘ ↗</b>
+    <span class="rival-start" role="button" tabindex="0">▶ VÀO TRẬN</span>
+  </button>
 
   <div class="pre-game-grid">
-    <div class="setup-panel"><div class="eyebrow">MATCH SETTINGS</div><h3>Thiết lập trận đấu</h3><div class="setup-fields"><div class="field"><label>QUÂN CỦA BẠN</label><select id="colorChoice"><option value="w">Trắng · Đi trước</option><option value="b">Đen · Đi sau</option></select></div><div class="field"><label>THỜI GIAN MỖI BÊN</label><select id="timeChoice"><option value="0">Không giới hạn</option><option value="300">5 phút</option><option value="600">10 phút</option><option value="900">15 phút</option></select></div><label class="human-toggle" for="humanLikeChoice"><input id="humanLikeChoice" type="checkbox"><span><b>Đánh giống người</b><small>Nhịp suy nghĩ tự nhiên · chỉ hiển thị “Đang cân nhắc…”</small></span></label></div><div class="setup-note"><span>✦</span><span>Trận đấu, Elo và lịch sử được lưu theo tài khoản của bạn.</span></div></div>
+    <div class="setup-panel"><div class="eyebrow">MATCH SETTINGS</div><h3>Thiết lập trận đấu</h3><div class="setup-fields"><div class="field"><label>QUÂN CỦA BẠN</label><select id="colorChoice"><option value="w">Trắng · Đi trước</option><option value="b">Đen · Đi sau</option></select></div><div class="field"><label>THỜI GIAN MỖI BÊN</label><select id="timeChoice"><option value="0">Không giới hạn</option><option value="300">5 phút</option><option value="600">10 phút</option><option value="900">15 phút</option></select></div></div><div class="setup-note"><span>✦</span><span>Trận đấu, Elo và lịch sử được lưu theo tài khoản của bạn.</span></div></div>
     <div class="daily-panel"><div class="daily-symbol">✧</div><div class="eyebrow">TACTICAL TRAINING</div><h3>Tư duy. Tính toán. Chiến thắng.</h3><p>Mỗi trận đấu là một bài kiểm tra chiến thuật. Theo dõi tiến trình và nâng trình qua từng nước đi.</p><div class="daily-meta"><span>64 Ô CỜ</span><span>∞ KHẢ NĂNG</span></div></div>
   </div>
-  <div class="notice login-note">Bạn cần <strong>đăng nhập</strong> để chơi các chế độ và lưu tiến trình. Lịch sử đấu chỉ hiển thị với chủ tài khoản và quản trị viên.</div>
+  <div class="notice login-note">Bạn cần <strong>đăng nhập</strong> để đấu máy và lưu tiến trình (chế độ <strong>2 người cùng máy</strong> chơi được không cần đăng nhập). Lịch sử đấu chỉ hiển thị với chủ tài khoản và quản trị viên.</div>
 </section>
 <section id="game" class="section">
   <div class="panel">
@@ -802,6 +825,8 @@ body.in-match .tabs button,body.in-match .brand{pointer-events:none!important;op
           <div class="actions">
             <button id="undoBtn">↶ Hoàn tác</button>
             <button id="flipBtn">⇅ Đảo bàn</button>
+            <button id="autoFlipBtn" hidden>🔄 Tự xoay bàn: Tắt</button>
+            <button id="drawBtn" hidden>🤝 Hoà cờ</button>
             <button id="fullscreenBtn">⛶ Toàn màn hình</button>
             <button id="newBtn">Ván mới</button>
             <button id="resignBtn" class="danger" hidden>🏳️ Đầu hàng</button>
@@ -1145,6 +1170,7 @@ function calcPvpEloDelta(myElo, oppElo, score) {
 // 3. TÍCH HỢP CELESTIAL UCI ENGINE
 // ============================================================================
 let game=new Chess(), selected=null, flipped=false, mode="easy", human="w";
+let isLocal=false, _capSide=null, autoFlip=(()=>{ try{ return localStorage.getItem("localAutoFlip")==="1"; }catch(e){ return false; } })();
 let saveEnabled=false, pendingBot=false;
 const SAVE_KEY="chess_ultimate_save_v1", HIST_KEY="chess_ultimate_history_v1", CAPV={p:1,n:3,b:3,r:5,q:9};
 
@@ -1226,9 +1252,6 @@ let engine=null, engineReady=false, engineBusy=false, engineMode="play";
 let roomId=null, isOnlineGame=false, onlineRoomData=null, matchRecorded=false;
 let clockSeconds=0, clockTimer=null, remaining={w:0,b:0};
 let hintArrow=null;
-let humanLike = false;
-let naturalMoveTimer = null;
-const HUMAN_LIKE_KEY = "demonic_human_like_v1";
 
 const CELESTIAL_CDN = "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
 const DIFFICULTY = {
@@ -1368,7 +1391,7 @@ async function initEngine(forceCdn){
         const dm = line.match(/ depth (\d+)/);
         if(dm && Number(dm[1]) > shownDepth && !game.game_over()){
           shownDepth = Number(dm[1]);
-          $("gameStatus").textContent = humanLike ? "Đang cân nhắc…" : `⏳ Celestial đang tính… nhìn trước ${shownDepth} nước`;
+          $("gameStatus").textContent = `⏳ Celestial đang tính… nhìn trước ${shownDepth} nước`;
         }
         if(mpv && line.includes(" score ") && !/bound/.test(line)) trackMultiPv(line);
       }
@@ -1441,7 +1464,7 @@ async function initEngine(forceCdn){
         const uci0 = uci;
         uci = pickVariety(uci);
         botPred = (PONDER_MODES[mode] && uci === uci0) ? bmPred : null; // đổi nước (đa dạng khai cuộc) thì dự đoán không còn đúng
-        if(humanLike) queueNaturalMove(uci); else applyBotUci(uci);
+        applyBotUci(uci);
       }
     };
     engine.postMessage("uci");
@@ -1458,13 +1481,11 @@ const heroEngineObserver = new MutationObserver(()=>{
 });
 if($("engineBadge")) heroEngineObserver.observe($("engineBadge"),{childList:true,subtree:true,characterData:true});
 
-try{const hc=$("humanLikeChoice");if(hc){hc.checked=humanLike;hc.addEventListener("change",()=>setHumanLike(hc.checked))}document.body.classList.toggle("human-like",humanLike)}catch(e){}
-
 // ============================================================================
 // 4. ĐIỀU HƯỚNG, PHÂN QUYỀN ADMIN & ĐĂNG NHẬP
 // ============================================================================
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
-const modeNames={easy:"Khởi đầu",medium:"Thử thách",hard:"Cao thủ",hell:"🔥 ĐỊA NGỤC"};
+const modeNames={easy:"Khởi đầu",medium:"Thử thách",hard:"Cao thủ",hell:"🔥 ĐỊA NGỤC",local:"👥 2 người"};
 
 // Đang trong trận (đã đi ít nhất 1 nước, chưa kết thúc): khoá thanh tab để lỡ tay không bị out trận / thua.
 // Muốn rời ván thì dùng nút "← Sảnh chính" (có hỏi xác nhận thua).
@@ -1482,9 +1503,15 @@ function tab(name){
   updateMatchLock();
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function syncLocalUI(){
+  const loc = mode === "local", sel = $("colorChoice");
+  if(sel){ sel.disabled = loc; const f = sel.closest(".field"); if(f) f.style.opacity = loc ? ".45" : ""; }
+  $("startBtn").disabled = !user && !loc;
+}
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
   mode=b.dataset.mode;
   document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));
+  syncLocalUI();
 });
 document.querySelectorAll(".rival-start").forEach(el=>{
   const go=e=>{ e.preventDefault(); e.stopPropagation(); const card=el.closest("[data-mode]"); if(card) mode=card.dataset.mode; startGame(); };
@@ -1496,11 +1523,12 @@ function renderUser(){
   const name = user ? (user.displayName || user.email) : "Khách";
   const admin = isAdminUser();
   const loggedIn = !!user;
-  $("startBtn").disabled = !loggedIn;
-  $("startBtn").title = loggedIn ? "" : "Đăng nhập để chơi";
+  $("startBtn").disabled = !loggedIn && mode !== "local";
+  $("startBtn").title = loggedIn || mode === "local" ? "" : "Đăng nhập để chơi";
   document.querySelectorAll("[data-mode]").forEach(b => {
-    b.style.opacity = loggedIn ? "1" : "0.6";
-    b.style.pointerEvents = loggedIn ? "auto" : "none";
+    const open = loggedIn || b.dataset.mode === "local";
+    b.style.opacity = open ? "1" : "0.6";
+    b.style.pointerEvents = open ? "auto" : "none";
   });
   $("userLabel").textContent = name;
   $("authBtn").textContent = user ? "Tài khoản" : "Đăng nhập";
@@ -2148,18 +2176,20 @@ let _rzRaf = 0;
 window.addEventListener("resize", () => { lastDisplaySize = 0; cancelAnimationFrame(_rzRaf); _rzRaf = requestAnimationFrame(drawBoardCanvas); });
 
 function startGame(){
-  if(!user || !fbReady){
+  if(mode !== "local" && (!user || !fbReady)){
     $("authModal").classList.add("open");
-    alert("Vui lòng đăng nhập để chơi tất cả chế độ.");
+    alert("Vui lòng đăng nhập để đấu máy (chế độ 2 người cùng máy thì không cần).");
     return;
   }
   if(!reviewMode && !matchRecorded && game.history().length) saveFinishedGame("abandoned","Bỏ dở");
+  isLocal = mode === "local";
+  if(isLocal) stopBotThinking();
   earlyStop = null; clearInterval(hellTimer); hellTimer = null; stopPonder();
   stopReviewJob(); reviewMode = false; reviewFull = null; $("reviewBar").hidden = true; $("reviewModal").hidden = true; document.body.classList.remove("reviewing");
   isOnlineGame = false;
   onlineRoomData = null;
   $("resignBtn").hidden = false;
-  $("forceBotBtn").hidden = !isAdminUser();
+  $("forceBotBtn").hidden = isLocal || !isAdminUser();
   matchRecorded = false;
   if(roomUnsub) { roomUnsub(); roomUnsub = null; }
   game = new Chess();
@@ -2168,17 +2198,17 @@ function startGame(){
   checkCustomRepetition(); // count initial position
   selected = null;
   hintArrow = null;
-  human = $("colorChoice").value;
-  botStartPending = human === "b" && mode === "hell"; // chỉ Địa ngục mới chờ nút Bắt đầu; các bot khác đi luôn
-  flipped = human === "b";
+  human = isLocal ? "w" : $("colorChoice").value;
+  botStartPending = !isLocal && human === "b" && mode === "hell"; // chỉ Địa ngục mới chờ nút Bắt đầu; các bot khác đi luôn
+  flipped = !isLocal && human === "b";
   saveEnabled = true;
   clockSeconds = Number($("timeChoice").value);
-  setHumanLike($("humanLikeChoice")?.checked ?? humanLike);
   remaining = { w: clockSeconds, b: clockSeconds };
 
   $("gameTitle").textContent = `${modeNames[mode]} · ${mode==="hell"?"Celestial Max (Elo ~3000+)":mode==="hard"?"Celestial GM (Elo ~2900)":"Celestial Bot"}`;
   $("topName").textContent = human==="w" ? `Celestial (${modeNames[mode]}) · Đen` : `Celestial (${modeNames[mode]}) · Trắng`;
   $("bottomName").textContent = user ? (user.displayName || user.email) : "Bạn";
+  if(isLocal) $("gameTitle").textContent = "👥 2 người chơi · Cùng một máy";
   document.body.classList.toggle("hell", mode === "hell");
   if(mode === "hell") {
     const intro = $("hellIntro");
@@ -2191,7 +2221,7 @@ function startGame(){
   }
   if(isAdminUser()) $("analysisText").textContent = "Sẵn sàng phân tích cho Admin.";
 
-  if(engineReady && engine) {
+  if(engineReady && engine && !isLocal) {
     const cfg = DIFFICULTY[mode] || DIFFICULTY.easy;
     botPred = null; ponder.pred = null; ponder.hit = false;
     engine.postMessage("ucinewgame");
@@ -2225,6 +2255,12 @@ function stopBotThinking(){
 }
 async function forfeitCurrentGame(reason){
   if(!gameInProgress()) return true;
+  if(isLocal){
+    if(!confirm("Thoát ván 2 người đang chơi? Ván sẽ được lưu là bỏ dở (không tính Elo).")) return false;
+    saveFinishedGame("abandoned", "Bỏ dở"); matchRecorded = true;
+    stopClock(); saveGame(); updateMatchLock(); $("resignBtn").hidden = true;
+    return true;
+  }
   const opp = isOnlineGame ? "đối thủ" : "bot";
   if(!confirm(`Ván đang đánh dở. Xác nhận thoát = tính là THUA ${opp} và bị trừ Elo.\n\nBạn chắc chắn muốn thoát?`)) return false;
   stopBotThinking();
@@ -2246,6 +2282,7 @@ $("newBtn").onclick = async () => {
 };
 
 function render(){
+  if(isLocal && autoFlip && !reviewMode) flipped = game.turn() === "b";
   liveSync();
   updateMatchLock();
   syncAdminDeleteUI();
@@ -2265,19 +2302,28 @@ function render(){
   }
 
   const turn=game.turn()==="w"?"Trắng":"Đen";
-  if(!game.game_over()) {
+  if(!game.game_over() && !(isLocal && matchRecorded)) {
     $("gameStatus").textContent = engineBusy ? "⏳ Celestial đang tính nước đi..." : turn+" đi"+(game.in_check()?" · Đang bị chiếu!":"");
   }
   if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá (Admin): bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
   if(adminChangeMode && !game.game_over() && !/^🔄 Đã đổi/.test($("gameStatus").textContent)) $("gameStatus").textContent = "🔄 Chế độ đổi quân (Admin): chọn loại quân bên dưới rồi bấm vào quân bất kỳ (trừ Vua) để đổi.";
   updateBotPreStartUI();
-  const over = game.game_over() || reviewMode, topSide = human === "w" ? "b" : "w";
+  const bs = bottomSide();
+  if(isLocal){
+    $("topName").textContent = bs === "w" ? "⚫ Người chơi Đen" : "⚪ Người chơi Trắng";
+    $("bottomName").textContent = bs === "w" ? "⚪ Người chơi Trắng" : "⚫ Người chơi Đen";
+    updateClock();
+  }
+  $("autoFlipBtn").hidden = !isLocal;
+  $("autoFlipBtn").textContent = `🔄 Tự xoay bàn: ${autoFlip ? "Bật" : "Tắt"}`;
+  $("drawBtn").hidden = !(isLocal && !matchRecorded && !game.game_over() && !reviewMode);
+  const over = game.game_over() || reviewMode, topSide = bs === "w" ? "b" : "w";
   $("topName").classList.toggle("thinking", !over && game.turn() === topSide);
-  $("bottomName").classList.toggle("thinking", !over && game.turn() === human);
+  $("bottomName").classList.toggle("thinking", !over && game.turn() === bs);
   $("reviewBtn").hidden = !((game.game_over() || matchRecorded) && !reviewMode && hist.length > 0); // matchRecorded: ván kết thúc do lặp thế/hết giờ/đầu hàng (chess.js không tính là game_over)
-  const canUndo = hist.length > (game._adm ? game._adm.pre.length : 0) && !isOnlineGame && !reviewMode && (isAdminUser() || mode === "easy");
+  const canUndo = hist.length > (game._adm ? game._adm.pre.length : 0) && !isOnlineGame && !reviewMode && (isAdminUser() || mode === "easy" || (isLocal && !matchRecorded));
   $("undoBtn").disabled = !canUndo;
-  if(mlChanged) renderCaptured();
+  if(mlChanged || _capSide !== bs){ _capSide = bs; renderCaptured(); }
   liveUI();
   saveGame();
 }
@@ -2674,7 +2720,7 @@ async function squareClick(sq){
   if(adminChangeMode){ adminChangePiece(sq); return; }
   if(adminDeleteMode){ adminDeletePiece(sq); return; }
   if(reviewMode || game.game_over() || engineBusy || matchRecorded) return;
-  if(game.turn() !== human) return;
+  if(!isLocal && game.turn() !== human) return;
   const p = game.get(sq);
   if(selected){
     const moves = game.moves({square:selected, verbose:true});
@@ -2713,7 +2759,7 @@ async function squareClick(sq){
         });
       }
       if(game.game_over()){ checkGameOver(); return; }
-      if(!isOnlineGame) {
+      if(!isOnlineGame && !isLocal) {
         engineBusy = false;
         setTimeout(() => {
           if(!game.game_over() && game.turn() !== human) botMove();
@@ -2722,7 +2768,7 @@ async function squareClick(sq){
       return;
     }
   }
-  selected = p && p.color===human ? sq : null;
+  selected = p && p.color===(isLocal ? game.turn() : human) ? sq : null;
   render();
 }
 
@@ -3062,35 +3108,6 @@ function hardThinkMs(baseMs, leftMs){
   return Math.max(120, Math.round(t));
 }
 
-function naturalThinkMs(leftMs){
-  const ply=game.history().length, legal=game.moves({verbose:true});
-  if(legal.length<=1) return 120;
-  const pieces=game.board().flat().filter(Boolean).length, last=game.history({verbose:true}).slice(-1)[0];
-  let c=Math.min(1,Math.max(0,(legal.length-8)/24));
-  if(game.in_check()) c+=.45;
-  if(last && last.captured) c += last.captured==='q'||last.captured==='r' ? .45 : .18;
-  if(legal.some(m=>m.promotion||/[+#]/.test(m.san))) c+=.3;
-  let t=ply<32 ? 1000+Math.random()*1900 : pieces<=10 ? 7000+Math.random()*9000 : 4200+Math.random()*9000;
-  t*=.72+Math.min(1.15,c)*.58;
-  if(c>=1.05) t=Math.max(t,26000+Math.random()*6000);
-  if(leftMs!=null) t=Math.min(t,Math.max(350,leftMs/12-250));
-  return Math.min(32000,Math.max(120,Math.round(t)));
-}
-function setHumanLike(on){
-  humanLike=!!on;
-  try{localStorage.setItem(HUMAN_LIKE_KEY,humanLike?'1':'0')}catch(e){}
-  const el=$("humanLikeChoice"); if(el) el.checked=humanLike;
-  document.body.classList.toggle('human-like',humanLike);
-}
-function queueNaturalMove(uci){
-  const fen0=game.fen(); clearTimeout(naturalMoveTimer); let d=300+Math.random()*1700;
-  try{const m=game.moves({verbose:true}).find(x=>uci.startsWith(x.from+x.to));if(m&&(m.captured||m.promotion||/[+#]/.test(m.san)))d*=.55;if(game.in_check())d*=.45}catch(e){}
-  if(clockSeconds)d=Math.min(d,Math.max(0,remaining[game.turn()]*1000-700));
-  engineBusy=true;render();
-  naturalMoveTimer=setTimeout(()=>{engineBusy=false;if(game.fen()===fen0&&!reviewMode&&!matchRecorded&&!game.game_over()&&game.turn()!==human)applyBotUci(uci);else render()},Math.max(0,Math.round(d)));
-}
-try{humanLike=localStorage.getItem(HUMAN_LIKE_KEY)==='1'}catch(e){}
-
 // Trước đây bot chỉ nhận FEN nên không biết lịch sử → không né/không tận dụng được lặp thế cờ.
 // Gửi "startpos moves ..." để engine nhận biết lặp lại. Có kiểm tra khớp FEN, sai thì quay về FEN.
 function botPositionCmd(){
@@ -3243,7 +3260,7 @@ function applyBotUci(uci){
 }
 
 function botMove(){
-  if(isOnlineGame || game.game_over() || game.turn()===human || engineBusy) return;
+  if(isLocal || isOnlineGame || game.game_over() || game.turn()===human || engineBusy) return;
   if(ponderHitMove()) return;                                                  // đoán trúng nước người chơi → đi ngay / nghĩ nốt
   if(ponder.on || ponder.stopping){ stopPonder(() => botMove()); return; } // dừng nghĩ nền rồi mới đi
   { const lm = game.history({verbose:true}).slice(-1)[0];
@@ -3285,13 +3302,13 @@ function botMove(){
     const cfg = DIFFICULTY[mode] || DIFFICULTY.easy;
     const hell = mode === "hell";
     const leftMs = clockSeconds ? remaining[game.turn()] * 1000 : null;
-    const gm = mode === "hard", deep = humanLike || hell || gm; // Đại kiện tướng đã nerf: không dùng quản lý thời gian sâu/ dừng sớm; chỉ Địa ngục mới deep // deep = bot dùng quản lý thời gian thông minh + dừng sớm khi chín
-    let think = humanLike ? naturalThinkMs(leftMs) : Math.min(hell ? HELL_MAX_THINK_MS : gm ? HARD_MAX_THINK_MS : MAX_THINK_MS, hell
+    const gm = mode === "hard", deep = hell || gm; // Đại kiện tướng đã nerf: không dùng quản lý thời gian sâu/ dừng sớm; chỉ Địa ngục mới deep // deep = bot dùng quản lý thời gian thông minh + dừng sớm khi chín
+    let think = Math.min(hell ? HELL_MAX_THINK_MS : gm ? HARD_MAX_THINK_MS : MAX_THINK_MS, hell
       ? hellThinkMs(cfg.movetime, leftMs)
       : gm ? Math.min(cfg.movetime, leftMs != null ? Math.max(250, leftMs / 30 - 200) : cfg.movetime)
       : (leftMs != null ? Math.min(cfg.movetime, Math.max(250, leftMs / 30 - 200)) : cfg.movetime));
     // Đại kiện tướng: khai cuộc đi rất nhanh (hết sách vẫn chỉ nghĩ ngắn), trung cuộc/tàn cuộc mới dùng đủ 3s
-    if(gm && !humanLike){ const pl = game.history().length; think = Math.min(think, pl < 20 ? 600 : pl < 30 ? 1500 : think); }
+    if(gm){ const pl = game.history().length; think = Math.min(think, pl < 20 ? 600 : pl < 30 ? 1500 : think); }
     ponder.pred = null; ponder.hit = false; ponder.depth = 0; botPred = null; // đã dùng xong cho nước này
     engineBusy = true;
     engineMode = "play";
@@ -3305,7 +3322,7 @@ function botMove(){
     engine.postMessage(botPositionCmd());
     // hardMs là trần cứng 7 giây; Địa ngục có thể dừng sớm khi nước tốt nhất đã ổn định.
     const forced = game.moves().length === 1;
-    const hardMs = humanLike ? Math.min(32000,think) : hell
+    const hardMs = hell
       ? (forced ? think : (leftMs != null ? Math.min(HELL_MAX_THINK_MS, Math.max(think, Math.round(leftMs / 10))) : HELL_MAX_THINK_MS))
       : gm ? (forced ? Math.min(think, 400) : Math.min(HARD_MAX_THINK_MS, think))
       : think;
@@ -3367,6 +3384,22 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
   if(!reviewMode && game.history().length > 0) $("reviewBtn").hidden = false; // hiện nút Xem lại ngay khi ván kết thúc, không chờ render()
   stopClock();
   playSound("end");
+
+  if(isLocal){ // 2 người cùng máy: không tính Elo, không ghi lên server
+    let winner = null, reason = "Hoà cờ";
+    if(forceReason){ reason = forceReason; winner = timeoutWinnerColor || null; }
+    else if(timeoutWinnerColor){ winner = timeoutWinnerColor; reason = "Hết thời gian"; }
+    else if(game.in_checkmate()){ winner = game.turn() === "w" ? "b" : "w"; reason = "Chiếu hết"; }
+    else if(game.in_stalemate()) reason = "Hoà cờ (Hết nước đi)";
+    else if(game.in_threefold_repetition()) reason = "Hoà cờ (Lặp lại 3 lần)";
+    else if(game.insufficient_material()) reason = "Hoà cờ (Không đủ quân chiếu hết)";
+    saveFinishedGame(winner ? winner + "win" : "draw", reason);
+    saveGame();
+    $("resignBtn").hidden = true;
+    $("gameStatus").textContent = `${reason} · ${winner ? (winner === "w" ? "🎉 Trắng thắng!" : "🎉 Đen thắng!") : "🤝 Ván cờ hoà."} (2 người · không tính Elo)`;
+    render();
+    return true;
+  }
 
   let resultForHuman = "draw";
   let reason = "Hoà cờ";
@@ -3469,7 +3502,7 @@ $("undoBtn").onclick=()=>{
   if(engineBusy || isOnlineGame) return;
   stopPonder();
   game.undo();
-  if(game.turn()!==human) game.undo();
+  if(!isLocal && game.turn()!==human) game.undo();
   // Rebuild position counts from current history
   positionHistory = new Map();
   const tempGame = baseChess(game);
@@ -3486,7 +3519,10 @@ $("undoBtn").onclick=()=>{
   render();
   stopPonder(() => setTimeout(startPonder, 30));
 };
-$("flipBtn").onclick=()=>{ flipped=!flipped; render(); };
+$("flipBtn").onclick=()=>{
+  if(isLocal){ autoFlip = false; try{ localStorage.setItem("localAutoFlip","0"); }catch(e){} }
+  flipped=!flipped; render();
+};
 
 // Fullscreen
 $("fullscreenBtn").onclick = () => {
@@ -3508,9 +3544,25 @@ document.addEventListener("fullscreenchange", () => {
 // Đầu hàng: đấu bot + đấu online đều dùng được. Xác nhận = thua + trừ Elo như thường.
 $("resignBtn").onclick = async () => {
   if(game.game_over() || matchRecorded || reviewMode) return;
+  if(isLocal){
+    const side = game.turn();
+    if(!confirm(`${side === "w" ? "Trắng" : "Đen"} đầu hàng? ${side === "w" ? "Đen" : "Trắng"} sẽ thắng.`)) return;
+    await checkGameOver(side === "w" ? "b" : "w", "Đối phương đầu hàng");
+    return;
+  }
   await forfeitCurrentGame("Bạn đầu hàng");
 };
 // Ép bot thua: CHỈ ADMIN. Bot tự đầu hàng, bạn thắng + cộng Elo như thắng thật.
+$("drawBtn").onclick = async () => {
+  if(!isLocal || game.game_over() || matchRecorded || reviewMode) return;
+  if(!confirm("Hai bên đồng ý hoà cờ?")) return;
+  await checkGameOver(null, "Hai bên đồng ý hoà");
+};
+$("autoFlipBtn").onclick = () => {
+  autoFlip = !autoFlip;
+  try{ localStorage.setItem("localAutoFlip", autoFlip ? "1" : "0"); }catch(e){}
+  render();
+};
 $("forceBotBtn").onclick = async () => {
   if(!isAdminUser()) return;
   if(isOnlineGame || game.game_over() || matchRecorded || reviewMode || !game.history().length) return;
@@ -3705,10 +3757,11 @@ function startClock(){
 function stopClock(){ if(clockTimer) clearInterval(clockTimer); clockTimer=null; }
 function updateClock(){
   const fmt=n=>`${Math.floor(Math.max(0,n)/60)}:${String(Math.max(0,n)%60).padStart(2,"0")}`;
-  const oppSide = human === "w" ? "b" : "w";
+  const bs = bottomSide(), oppSide = bs === "w" ? "b" : "w";
   $("topClock").textContent = clockSeconds ? fmt(remaining[oppSide]) : "∞";
-  $("bottomClock").textContent = clockSeconds ? fmt(remaining[human]) : "∞";
+  $("bottomClock").textContent = clockSeconds ? fmt(remaining[bs]) : "∞";
 }
+function bottomSide(){ return isLocal ? (flipped ? "b" : "w") : human; }
 
 // ============================================================================
 // 9. BẠN BÈ, MỜI ĐẤU TRỰC TIẾP & PHÒNG CHƠI ONLINE PVP
@@ -3962,7 +4015,7 @@ $("addFriendBtn").onclick=async()=>{
 function subscribeRoom(id, myColor) {
   if(roomUnsub) roomUnsub();
   let clockSynced = false;
-  isOnlineGame = true;
+  isOnlineGame = true; isLocal = false;
   matchRecorded = false;
   $("resignBtn").hidden = false;
   $("forceBotBtn").hidden = true; // online không có ép bot thua
@@ -4086,7 +4139,7 @@ document.addEventListener("visibilitychange", () => { if(document.hidden) flushS
 window.addEventListener("pagehide", flushSave);
 function saveGameNow(){
   if(!saveEnabled || reviewMode || isOnlineGame) return;
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ moves:game.history(), adm:game._adm || null, mode, human, flipped, clockSeconds, remaining, matchRecorded, humanLike })); }catch(e){}
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ moves:game.history(), adm:game._adm || null, mode, human, flipped, clockSeconds, remaining, matchRecorded })); }catch(e){}
 }
 function rebuildPositionHistory(){
   positionHistory = new Map();
@@ -4110,8 +4163,8 @@ function restoreSavedGame(){
   for(const san of (adm ? s.moves.slice(adm.pre.length) : s.moves)){ if(!g.move(san)) return false; }
   if(adm) patchAdminHistory(g, { id:adm.id, fen:adm.fen, pre:adm.pre, preV:adm.preV, caps:adm.caps, cuts:adm.cuts || [] });
   game = g; mode = modeNames[s.mode] ? s.mode : "easy"; human = s.human === "b" ? "b" : "w"; flipped = !!s.flipped;
+  isLocal = mode === "local"; if(isLocal) human = "w";
   clockSeconds = Number(s.clockSeconds) || 0;
-  setHumanLike(typeof s.humanLike === "boolean" ? s.humanLike : humanLike);
   remaining = (s.remaining && typeof s.remaining.w === "number") ? s.remaining : { w:clockSeconds, b:clockSeconds };
   matchRecorded = !!s.matchRecorded; isOnlineGame = false; selected = null; hintArrow = null;
   rebuildPositionHistory();
@@ -4121,12 +4174,14 @@ function restoreSavedGame(){
   $("topName").textContent = human === "w" ? `Celestial (${modeNames[mode]}) · Đen` : `Celestial (${modeNames[mode]}) · Trắng`;
   $("bottomName").textContent = (user && (user.displayName || user.email)) || "Bạn";
   document.body.classList.toggle("hell", mode === "hell");
+  if(isLocal){ $("gameTitle").textContent = "👥 2 người chơi · Cùng một máy"; $("resignBtn").hidden = matchRecorded; $("forceBotBtn").hidden = true; }
+  syncLocalUI();
   saveEnabled = true;
   if(classicNeeded() && engineKind === "sf19" && engineReady) adminUseClassicEngine();
   tab("game"); render();
   if(!game.game_over() && !matchRecorded){
     startClock();
-    if(game.turn() !== human){
+    if(!isLocal && game.turn() !== human){
       pendingBot = true; resumeBotIfPending();
       setTimeout(() => { if(pendingBot){ pendingBot = false; if(!game.game_over() && game.turn() !== human) botMove(); } }, 8000);
     } else {
@@ -4163,8 +4218,9 @@ function capHTML(verboseHist, color){
 }
 function renderCaptured(){
   const vh = game.history({verbose:true}).concat(game._adm ? game._adm.caps.map(e => typeof e === "string" ? ({ color:human, captured:e }) : ({ color:e.c, captured:e.t })) : []);
-  $("topCap").innerHTML = capHTML(vh, human === "w" ? "b" : "w");
-  $("bottomCap").innerHTML = capHTML(vh, human);
+  const bs = bottomSide();
+  $("topCap").innerHTML = capHTML(vh, bs === "w" ? "b" : "w");
+  $("bottomCap").innerHTML = capHTML(vh, bs);
 }
 
 // --- Lịch sử ván đấu ---
@@ -4174,10 +4230,10 @@ function saveFinishedGame(result, reason){
   const moves = game.history();
   if(!moves.length || game._adm) return; // ván đã bị Admin xoá quân không tua lại được từ thế cờ đầu
   const now = Date.now(), list = loadHist();
-  list.unshift({ id:now, date:now, label: isOnlineGame ? "PvP Online" : `Đấu máy · ${modeNames[mode]}`, human, result, reason, moves });
+  list.unshift({ id:now, date:now, label: isLocal ? "2 người (cùng máy)" : isOnlineGame ? "PvP Online" : `Đấu máy · ${modeNames[mode]}`, human, local: isLocal, result, reason, moves });
   storeHist(list);
 }
-const RES_TAG = { win:["ready","🎉 Thắng"], loss:["","Thua"], draw:["","🤝 Hoà"], abandoned:["","Bỏ dở"] };
+const RES_TAG = { win:["ready","🎉 Thắng"], loss:["","Thua"], draw:["","🤝 Hoà"], abandoned:["","Bỏ dở"], wwin:["ready","⚪ Trắng thắng"], bwin:["ready","⚫ Đen thắng"] };
 const fmtDate = t => new Date(t).toLocaleString("vi-VN", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
 function renderHistory(){
   const el = $("histList"), list = loadHist();
@@ -4186,7 +4242,7 @@ function renderHistory(){
   list.forEach(h => {
     const [cls, txt] = RES_TAG[h.result] || ["", h.result];
     const d = document.createElement("div"); d.className = "friend";
-    d.innerHTML = `<div><strong>${escapeHtml(h.label)}</strong> <span class="tag ${cls}">${txt}</span><div class="notice">${fmtDate(h.date)} · ${h.moves.length} nước · ${escapeHtml(h.reason || "")} · bạn cầm ${h.human === "w" ? "Trắng" : "Đen"}</div></div>
+    d.innerHTML = `<div><strong>${escapeHtml(h.label)}</strong> <span class="tag ${cls}">${txt}</span><div class="notice">${fmtDate(h.date)} · ${h.moves.length} nước · ${escapeHtml(h.reason || "")} · ${h.local ? "2 người cùng máy" : "bạn cầm " + (h.human === "w" ? "Trắng" : "Đen")}</div></div>
       <div style="display:flex;gap:6px"><button class="primary" style="padding:7px 11px;font-size:13px" data-v="1">▶ Xem lại</button><button class="ghost" style="padding:7px 10px;font-size:13px" data-x="1">✕</button></div>`;
     d.querySelector("[data-v]").onclick = () => openReplay(h);
     d.querySelector("[data-x]").onclick = () => { if(!confirm("Xóa ván này khỏi lịch sử?")) return; storeHist(loadHist().filter(x => x.id !== h.id)); renderHistory(); };
