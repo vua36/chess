@@ -785,6 +785,18 @@ body.in-match .bnav button:not(.active){pointer-events:none;opacity:.35}
 .mmchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .mmcustom{display:flex;gap:8px;margin-bottom:6px}.mmcustom input{flex:1;min-width:0;padding:12px;border-radius:12px;font-size:15px}.mmcustom button{padding:12px 18px;border-radius:12px;font-weight:800}
 .mmhint{margin:4px 0 12px!important;font-size:12px!important;color:#9c8e70!important}
+.mmany{display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 12px;padding:11px 13px;border-radius:14px;border:1.5px solid #d9a85055;background:#1a1510;cursor:pointer}
+.mmany input{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;flex:none;margin:0;accent-color:#f0b84a}
+.mmany b{display:block;color:#f6dfa2;font-size:14px}
+.mmany small{display:block;color:#9c8e70;font-size:12px;line-height:1.35;margin-top:2px}
+.mmany:has(input:checked){border-color:#f0b84a;background:#2a2016}
+.hv-an{grid-column:1/-1;border-top:1px solid #2a3d52;padding-top:12px}
+.hv-an:empty{display:none}
+.hv-an h4{margin:0 0 8px;font:700 17px 'Playfair Display',serif;color:var(--gold2)}
+.hv-row{grid-template-columns:1fr 96px 96px!important;font-size:14px}
+.hv-graph{display:block;width:100%;height:64px;border-radius:8px;border:1px solid #2a3d52;cursor:pointer;margin-bottom:4px}
+.hv-hint{font-size:11.5px;margin:0 0 8px}
+.hv-moves .mv-b{width:16px;height:16px;border-radius:50%;font-size:8px;margin-left:3px;vertical-align:middle}
 #mmPick[hidden]{display:none}
 .mmchips button{padding:14px 2px;font-size:14px;border-radius:14px;font-weight:700;background:linear-gradient(180deg,#3a2d1f,#1f1812);border:1.5px solid #d9a85088;color:#f6dfa2}
 .mmwait{display:grid;justify-items:center;gap:6px;margin:6px 0 14px}
@@ -1080,6 +1092,7 @@ body:has(#home.active) main{padding-top:0!important}
     <div class="rv-nav"><button id="hvFirst">⏮</button><button id="hvPrev">◀</button><button id="hvNext">▶</button><button id="hvLast">⏭</button><button id="hvClose" class="ghost">Đóng</button></div>
   </div>
   <div class="move-list hv-moves" id="hvMoves"></div>
+  <div class="hv-an" id="hvAn"></div>
 </div></div>
 <div id="reviewModal" class="rv-modal" hidden=""><div class="rv-card">
   <h3>📊 Nhìn lại trận đấu</h3>
@@ -1107,7 +1120,7 @@ body:has(#home.active) main{padding-top:0!important}
 </div></div>
 <div class="mmov" id="mmOv" hidden=""><div class="mmbox"><img id="mmGlobe" alt="">
 <h3 id="mmTitle">Đấu Online</h3><p id="mmSub">Ghép trận toàn cầu · chọn thời gian mỗi bên</p>
-<div id="mmPick"><div class="mmchips" id="mmChips"><button data-t="180">3 phút</button><button data-t="300">5 phút</button><button data-t="600">10 phút</button><button data-t="900">15 phút</button></div><div class="mmcustom"><input id="mmCustom" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="Tự chọn: 1–60 phút"><button id="mmCustomGo" class="primary" type="button">Tìm trận</button></div><p class="mmhint">Chỉ ghép với người chọn cùng thời gian.</p></div>
+<div id="mmPick"><label class="mmany" for="mmAny"><input type="checkbox" id="mmAny"><span><b>Ghép mọi trình độ</b><small id="mmAnyHint"></small></span></label><div class="mmchips" id="mmChips"><button data-t="180">3 phút</button><button data-t="300">5 phút</button><button data-t="600">10 phút</button><button data-t="900">15 phút</button></div><div class="mmcustom"><input id="mmCustom" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="Tự chọn: 1–60 phút"><button id="mmCustomGo" class="primary" type="button">Tìm trận</button></div><p class="mmhint">Chỉ ghép với người chọn cùng thời gian.</p></div>
 <div class="mmwait" id="mmWait" hidden=""><div class="mmspin"></div><b id="mmTimer">0:00</b><span id="mmElo"></span></div>
 <button class="mmcancel" id="mmCancel">Đóng</button></div></div>
 
@@ -1235,45 +1248,91 @@ let isLocal=false, _capSide=null, autoFlip=(()=>{ try{ return localStorage.getIt
 let saveEnabled=false, pendingBot=false;
 const SAVE_KEY="chess_ultimate_save_v1", HIST_KEY="chess_ultimate_history_v1", CAPV={p:1,n:3,b:3,r:5,q:9};
 
-// === AUDIO SYSTEM (Web Audio API) ===
-let audioCtx = null;
+// === AUDIO SYSTEM (Web Audio API) · tiếng quân cờ gỗ kiểu chess.com ===
+// Tổng hợp trực tiếp bằng Web Audio (không cần file âm thanh). Mỗi "cú đánh" gồm:
+//  - một xung nhiễu ngắn qua bộ lọc (tiếng "tách" của quân chạm bàn),
+//  - một nốt sin tắt rất nhanh (độ vang của gỗ ~900–1300Hz, tắt trong ~20ms),
+//  - một tiếng "thịch" trầm của mặt bàn.
+let audioCtx = null, sfxMaster = null, sfxNoise = null;
 function initAudio() {
-  if (audioCtx) return;
-  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  if (audioCtx) { if (audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e) {} } return; }
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.12;
+    sfxMaster = audioCtx.createGain(); sfxMaster.gain.value = 0.9;
+    sfxMaster.connect(comp); comp.connect(audioCtx.destination);
+    const len = Math.floor(audioCtx.sampleRate * 0.4), buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    sfxNoise = buf;
+  } catch(e) { audioCtx = null; }
 }
-function playSound(type = "move") {
-  if (!audioCtx) initAudio();
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
-  if (type === "move") {
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.start(now); osc.stop(now + 0.1);
-  } else if (type === "capture") {
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.start(now); osc.stop(now + 0.18);
-  } else if (type === "check") {
-    osc.frequency.setValueAtTime(660, now);
-    osc.frequency.setValueAtTime(880, now + 0.06);
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    osc.start(now); osc.stop(now + 0.12);
-  } else if (type === "end") {
-    osc.frequency.setValueAtTime(440, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.3);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc.start(now); osc.stop(now + 0.35);
+// iOS/Safari chỉ cho phát tiếng sau lần chạm đầu tiên → mở khoá âm thanh ở lần chạm/bấm phím bất kỳ
+(() => {
+  const evs = ["touchend", "pointerup", "mousedown", "keydown", "click"];
+  const unlock = () => { initAudio(); if (audioCtx && audioCtx.state === "running") evs.forEach(ev => window.removeEventListener(ev, unlock, true)); };
+  evs.forEach(ev => window.addEventListener(ev, unlock, true));
+})();
+function sfxHit(t, f, g, d, o) {
+  o = o || {};
+  const c = audioCtx;
+  const n = c.createBufferSource(); n.buffer = sfxNoise;
+  const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * (o.nf || 1.5); bp.Q.value = o.q || 1.1;
+  const ng = c.createGain();
+  ng.gain.setValueAtTime(g * (o.n == null ? 0.9 : o.n), t);
+  ng.gain.exponentialRampToValueAtTime(0.0008, t + d * 0.55);
+  n.connect(bp); bp.connect(ng); ng.connect(sfxMaster);
+  n.start(t, Math.random() * 0.2); n.stop(t + d);
+  const s = c.createOscillator(); s.type = "sine";
+  s.frequency.setValueAtTime(f * 1.1, t); s.frequency.exponentialRampToValueAtTime(f, t + 0.012);
+  const sg = c.createGain();
+  sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(g * 0.85, t + 0.001);
+  sg.gain.exponentialRampToValueAtTime(0.0008, t + d);
+  s.connect(sg); sg.connect(sfxMaster); s.start(t); s.stop(t + d + 0.02);
+  if (o.low) {
+    const l = c.createOscillator(); l.type = "sine";
+    l.frequency.setValueAtTime(o.low * 1.6, t); l.frequency.exponentialRampToValueAtTime(o.low, t + 0.03);
+    const lg = c.createGain();
+    lg.gain.setValueAtTime(g * (o.lg == null ? 0.6 : o.lg), t); lg.gain.exponentialRampToValueAtTime(0.0008, t + d * 2);
+    l.connect(lg); lg.connect(sfxMaster); l.start(t); l.stop(t + d * 2 + 0.02);
   }
+}
+function sfxTone(t, f, g, d) {
+  const c = audioCtx;
+  const o1 = c.createOscillator(), o2 = c.createOscillator(), gn = c.createGain(), g2 = c.createGain();
+  o1.type = "sine"; o2.type = "triangle"; o1.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.18;
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(g, t + 0.006); gn.gain.exponentialRampToValueAtTime(0.0008, t + d);
+  o1.connect(gn); o2.connect(g2); g2.connect(gn); gn.connect(sfxMaster);
+  o1.start(t); o2.start(t); o1.stop(t + d + 0.02); o2.stop(t + d + 0.02);
+}
+const SFX = {
+  move:    t => sfxHit(t, 950, 0.36, 0.05, { low: 170, lg: 0.5 }),
+  capture: t => { sfxHit(t, 1250, 0.46, 0.065, { low: 130, lg: 0.8, n: 1.2 }); sfxHit(t + 0.045, 900, 0.2, 0.05, { low: 150, lg: 0.3 }); },
+  castle:  t => { sfxHit(t, 880, 0.34, 0.05, { low: 160, lg: 0.5 }); sfxHit(t + 0.09, 1050, 0.38, 0.05, { low: 170, lg: 0.5 }); },
+  promote: t => { sfxHit(t, 1150, 0.4, 0.06, { low: 140, lg: 0.6 }); sfxTone(t + 0.05, 1318, 0.11, 0.18); sfxTone(t + 0.1, 1760, 0.08, 0.2); },
+  check:   t => { sfxHit(t, 1050, 0.42, 0.06, { low: 150, lg: 0.7 }); sfxTone(t + 0.05, 784, 0.1, 0.17); },
+  start:   t => { sfxTone(t, 370, 0.22, 0.18); sfxHit(t, 700, 0.18, 0.04, { low: 120, lg: 0.4 }); },
+  end:     t => { sfxTone(t, 660, 0.2, 0.17); sfxTone(t + 0.13, 495, 0.2, 0.24); },
+  draw:    t => { sfxTone(t, 620, 0.18, 0.15); sfxTone(t + 0.14, 620, 0.18, 0.2); },
+  mate:    t => { sfxTone(t, 740, 0.2, 0.15); sfxTone(t + 0.12, 620, 0.2, 0.15); sfxTone(t + 0.24, 494, 0.22, 0.32); }
+};
+// Chọn loại tiếng theo nước vừa đi (mv = nước verbose của chess.js, g = thế cờ SAU nước đó)
+function sfxFor(mv, g) {
+  if (!mv) return "move";
+  const f = mv.flags || "";
+  try { if (g && g.in_checkmate()) return mv.captured ? "capture" : "move"; } catch(e) {} // chiếu hết: tiếng kết thúc sẽ phát sau
+  try { if (g && g.in_check()) return "check"; } catch(e) {}
+  if (mv.promotion || f.includes("p")) return "promote";
+  if (f.includes("k") || f.includes("q")) return "castle";
+  if (mv.captured || f.includes("c") || f.includes("e")) return "capture";
+  return "move";
+}
+function playSound(type = "move", delay = 0) {
+  initAudio();
+  if (!audioCtx || !sfxMaster) return;
+  const fire = () => { try { (SFX[type] || SFX.move)(audioCtx.currentTime + 0.004 + delay); } catch(e) {} };
+  if (audioCtx.state === "running") fire();
+  else { const born = performance.now(); try { audioCtx.resume().then(() => { if (performance.now() - born < 700) fire(); }).catch(() => {}); } catch(e) {} }
 }
 
 // === SMOOTH MOVE ANIMATION ===
@@ -1609,6 +1668,8 @@ function renderUser(){
     hintArrow = null;
     if(document.querySelector("#admin.section.active")) tab("home");
   }
+  // nạp sẵn engine đánh giá cho Admin để nước đầu tiên có huy hiệu ngay (khỏi chờ tải engine)
+  try{ if(admin && live.on && !live.worker) setTimeout(() => { try{ if(isAdminUser() && live.on) liveInitWorker(); }catch(e){} }, 1500); }catch(e){}
 }
 
 $("authBtn").onclick = () => {
@@ -2441,6 +2502,7 @@ function startGame(){
     adminNote("Bot đang chờ bạn chuẩn bị. Có thể xoá bớt quân Trắng của bot rồi bấm Bắt đầu.");
   } else {
     startClock();
+    playSound("start");
     if(human === "b") setTimeout(() => { if(!isOnlineGame && !botStartPending && !game.game_over() && !matchRecorded && game.turn() !== human && !engineBusy) botMove(); }, 250); // bot cầm Trắng đi luôn
   }
 }
@@ -2537,7 +2599,7 @@ function render(){
 // ============================================================================
 // Dùng một engine PHỤ riêng (worker thứ 2) nên không làm gián đoạn bot đang tính hay nghĩ-ké.
 // Mỗi nước (của cả hai bên) được so với nước tốt nhất của engine ở thế trước đó, theo xác suất thắng - cùng thang điểm với "Xem lại trận".
-const LIVE_MS = 450;
+const LIVE_MS = 220; // trước đây 450ms/thế → đánh giá nước đi hiện nhanh gấp ~2 lần (có trần depth 15)
 const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; }catch(e){ return true; } })(),
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
   ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
@@ -2611,7 +2673,7 @@ function liveNext(){
   const fen = live.queue.shift();
   live.cur = { k: lkey(fen), s:{} }; live.busy = true;
   live.worker.postMessage("position fen " + fen);
-  live.worker.postMessage("go movetime " + LIVE_MS);
+  live.worker.postMessage("go depth 15 movetime " + LIVE_MS);
 }
 function liveClassify(a, b, m, fenAfter){
   const wB = winPct(a.s1), wA = winPct(-b.s1), loss = Math.max(0, wB - wA);
@@ -2945,7 +3007,7 @@ async function squareClick(sq){
       // Sound + animation
       const isCapture = !!moveRes.captured;
       const isCheck = game.in_check();
-      playSound(isCapture ? "capture" : (isCheck ? "check" : "move"));
+      playSound(sfxFor(moveRes, game));
       if (movingPiece) startMoveAnimation(moveRes.from, sq, movingPiece);
       // The animation is disabled for mobile stability, so redraw synchronously.
       render();
@@ -3451,7 +3513,7 @@ function applyBotUci(uci){
     hintArrow = null;
     const isCapture = !!game.history({verbose:true}).slice(-1)[0]?.captured;
     const isCheck = game.in_check();
-    playSound(isCapture ? "capture" : (isCheck ? "check" : "move"));
+    playSound(sfxFor(game.history({verbose:true}).slice(-1)[0], game));
     if (movingPiece) startMoveAnimation(moveObj.from, moveObj.to, movingPiece);
     // startMoveAnimation is intentionally disabled on mobile; render must still run.
     render();
@@ -3570,6 +3632,7 @@ function fallbackMove(){
     checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
     return;
   }
+  try{ playSound(sfxFor(game.history({verbose:true}).slice(-1)[0], game)); }catch(e){}
   render();
   checkGameOver();
   setTimeout(startPonder, 40);
@@ -3586,7 +3649,12 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
   stopPonder();
   if(!reviewMode && game.history().length > 0) $("reviewBtn").hidden = false; // hiện nút Xem lại ngay khi ván kết thúc, không chờ render()
   stopClock();
-  playSound("end");
+  { // tiếng kết thúc: chiếu hết / hoà / thắng-thua (phát trễ chút để không đè tiếng nước cuối)
+    let endSnd = "end";
+    if(game.in_checkmate() && !timeoutWinnerColor) endSnd = "mate";
+    else if((forceReason && /Hoà/.test(forceReason)) || (!timeoutWinnerColor && !forceReason && game.game_over())) endSnd = "draw";
+    playSound(endSnd, 0.14);
+  }
 
   if(isLocal){ // 2 người cùng máy: không tính Elo, không ghi lên server
     let winner = null, reason = "Hoà cờ";
@@ -3794,13 +3862,13 @@ $("evalBtn").onclick=()=>{
   const adminMaterial = materialProfile(game.turn());
   engine.postMessage(`setoption name Contempt value ${adminDrawMode ? -100 : (adminMaterial.behind >= 3.5 ? -25 : 20)}`);
   $("analysisText").textContent = adminDrawMode
-    ? "Tàn cuộc ít quân và bất lợi: ưu tiên phòng thủ, tìm cơ hội hoà (tối đa 7 giây)..."
+    ? "Tàn cuộc ít quân và bất lợi: ưu tiên phòng thủ, tìm cơ hội hoà (tối đa 3 giây)..."
     : adminMaterial.imbalanced
-      ? `Thế chấp quân/lệch chất (${adminMaterial.diff >= 0 ? "+" : ""}${adminMaterial.diff.toFixed(1)} điểm): đang tính phương án chiến thuật sâu (tối đa 7 giây)...`
-      : "Celestial đang phân tích sâu, cân bằng công thủ (tối đa 7 giây)...";
+      ? `Thế chấp quân/lệch chất (${adminMaterial.diff >= 0 ? "+" : ""}${adminMaterial.diff.toFixed(1)} điểm): đang tính phương án chiến thuật sâu (tối đa 3 giây)...`
+      : "Celestial đang phân tích sâu, cân bằng công thủ (tối đa 3 giây)...";
   setFullStrength();
   engine.postMessage(botPositionCmd());
-  engine.postMessage("go movetime 7000");
+  engine.postMessage("go movetime 3000");
 };
 
 // ============================================================================
@@ -3910,7 +3978,7 @@ function exitReview(){
   reviewMode = false; game = reviewFull; reviewFull = null; selected = null;
   $("reviewBar").hidden = true; document.body.classList.remove("reviewing"); render();
 }
-function gotoPly(k){
+function gotoPly(k, snd){
   const d = reviewData, n = d.hist.length;
   reviewPly = Math.max(0, Math.min(n, k));
   let g = new Chess(); const rcaps = [];
@@ -3925,6 +3993,7 @@ function gotoPly(k){
   positionHistory = new Map();
   checkCustomRepetition();
   selected = null; hintArrow = null; render();
+  if(snd && reviewPly > 0 && !d.hist[reviewPly - 1].del){ try{ const lm = g.history({verbose:true}).slice(-1)[0]; if(lm) playSound(sfxFor(lm, g)); }catch(e){} }
   const m = reviewPly > 0 ? d.moves[reviewPly - 1] : null, B = m && BADGES[m.k], ev = d.evals[reviewPly];
   $("rvBadge").hidden = !m;
   if(m){ $("rvBadge").textContent = B.sym; $("rvBadge").style.background = B.c; { const f = d.fens[reviewPly - 1].split(" "); $("rvMove").textContent = m.del ? (m.rep ? `🔄 Admin đổi ${glyph[m.pc][m.ft || "p"]} → ${glyph[m.pc][m.piece]} ở ${m.sq}` : `🗑 Admin xoá ${glyph[m.pc][m.piece]} ở ${m.sq}`) : `${f[5]}${f[1] === "w" ? "." : "…"} ${m.san}`; } $("rvName").textContent = m.rep ? "Admin đổi quân" : B.name; $("rvName").style.color = B.c; }
@@ -3938,8 +4007,8 @@ $("rvClose").onclick = () => { stopReviewJob(); $("reviewModal").hidden = true; 
 $("rvStart").onclick = () => { $("reviewModal").hidden = true; enterReview(); };
 $("rvExit").onclick = exitReview;
 $("rvFirst").onclick = () => gotoPly(0);
-$("rvPrev").onclick = () => gotoPly(reviewPly - 1);
-$("rvNext").onclick = () => gotoPly(reviewPly + 1);
+$("rvPrev").onclick = () => gotoPly(reviewPly - 1, true);
+$("rvNext").onclick = () => gotoPly(reviewPly + 1, true);
 $("rvLast").onclick = () => gotoPly(reviewData.hist.length);
 
 function startClock(){
@@ -4275,7 +4344,6 @@ function subscribeRoom(id, myColor) {
     if(data.status === "resigned" && data.winner && !matchRecorded) {
       const winnerColor = data.winner;
       const resultForMe = (winnerColor === human) ? "win" : "loss";
-      playSound("end");
       checkGameOver(winnerColor === human ? human : (human === "w" ? "b" : "w"), "Đối thủ đầu hàng");
       $("gameStatus").textContent = resultForMe === "win"
         ? "🎉 Đối thủ đầu hàng · Bạn thắng!"
@@ -4307,8 +4375,10 @@ function subscribeRoom(id, myColor) {
       playSound("capture");
     }
     if(data.pgn) {
+      const prevLen = game.history().length;
       if(!game.load_pgn(data.pgn) && dAdm) game.load(data.fen);
       if(dAdm) renderCaptured();
+      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human) playSound(sfxFor(lm, game)); }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
       render();
       if(game.game_over()) checkGameOver();
     } else if(data.fen && data.fen !== game.fen()) {
@@ -4382,14 +4452,23 @@ $("navPlay").onclick = () => { if(game.history().length || gameInProgress()) tab
 $("gearBtn").onclick = () => tab("profile");
 $("avatarBtn").onclick = () => { if(user) tab("profile"); else $("authModal").classList.add("open"); };
 
-const mm = { on:false, time:600, t0:0, busy:false, joining:false, last:null, offMe:null, offQ:null, hb:null, tick:null };
+const mm = { on:false, any:false, time:600, t0:0, busy:false, joining:false, last:null, offMe:null, offQ:null, hb:null, tick:null };
+// Ô "Ghép mọi trình độ": TẮT → chỉ ghép người có Elo chênh tối đa ±MM_RANGE. BẬT → ghép Elo cao/thấp tuỳ ý, không giới hạn
+// (với người cũng bật ô này — người không bật vẫn chỉ được ghép với Elo ngang mình).
+const MM_RANGE = 200;
+const mmOk = (a, b) => Math.abs((a.elo || 1000) - (b.elo || 1000)) <= MM_RANGE || (!!a.any && !!b.any);
+const mmAnyEl = $("mmAny");
+try{ mmAnyEl.checked = localStorage.getItem("mmAny") === "1"; }catch(e){}
+function mmAnyHint(){ $("mmAnyHint").textContent = mmAnyEl.checked ? "Bật: Elo cao hơn hay thấp hơn đều được, không giới hạn (ghép với người cũng bật ô này)" : `Tắt: chỉ ghép với người có Elo ngang bạn (chênh tối đa ±${MM_RANGE})`; }
+mmAnyEl.onchange = () => { try{ localStorage.setItem("mmAny", mmAnyEl.checked ? "1" : "0"); }catch(e){} mmAnyHint(); };
+mmAnyHint();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtMin = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 $("mmGlobe").src = document.querySelector("#cardOnline img").src;
 function mmUI(searching){
   $("mmPick").hidden = searching; $("mmWait").hidden = !searching;
   $("mmTitle").textContent = searching ? "Đang tìm đối thủ..." : "Đấu Online";
-  $("mmSub").textContent = searching ? `Ghép trận toàn cầu · ${Math.round(mm.time / 60)} phút mỗi bên` : "Ghép trận toàn cầu · chọn thời gian mỗi bên";
+  $("mmSub").textContent = searching ? `Ghép trận toàn cầu · ${Math.round(mm.time / 60)} phút mỗi bên · ${mm.any ? "mọi trình độ" : "Elo ngang bạn"}` : "Ghép trận toàn cầu · chọn thời gian mỗi bên";
   $("mmCancel").textContent = searching ? "Huỷ tìm trận" : "Đóng";
 }
 $("cardOnline").onclick = () => {
@@ -4408,18 +4487,22 @@ $("mmCustom").addEventListener("keydown", e => { if(e.key === "Enter") mmCustomG
 $("mmCancel").onclick = async () => { await mmCleanup(); $("mmOv").hidden = true; };
 
 async function mmStart(time){
-  mm.on = true; mm.time = time; mm.t0 = Date.now(); mm.busy = false; mm.joining = false; mm.last = null;
+  mm.on = true; mm.time = time; mm.any = mmAnyEl.checked; mm.t0 = Date.now(); mm.busy = false; mm.joining = false; mm.last = null;
   const meRef = ref(db, `mm/queue/${user.uid}`);
   const elo = allUsersCache[user.uid]?.profile?.elo ?? 1000;
   try{
-    await set(meRef, { uid:user.uid, name:user.displayName || user.email.split("@")[0], elo, time, ts:Date.now() });
+    await set(meRef, { uid:user.uid, name:user.displayName || user.email.split("@")[0], elo, time, any:mm.any, ts:Date.now() });
     onDisconnect(meRef).remove();
   }catch(e){ mm.on = false; alert("Không vào được hàng chờ: " + e.message + "\n(Kiểm tra Firebase Rules cho nhánh mm/queue)"); return; }
-  mmUI(true); $("mmElo").textContent = `Elo của bạn: ${elo}`; $("mmTimer").textContent = "0:00";
+  mmUI(true); $("mmElo").textContent = `Elo của bạn: ${elo} · ${mm.any ? "ghép mọi trình độ" : "ghép Elo ngang (±" + MM_RANGE + ")"}`; $("mmTimer").textContent = "0:00";
   mm.offMe = onValue(meRef, snap => { const v = snap.val(); if(mm.on && v && v.roomId && v.roomId !== "hosting") mmJoin(v.roomId); });
   mm.offQ = onValue(ref(db, "mm/queue"), snap => { mm.last = snap.val() || {}; mmTry(); });
   mm.hb = setInterval(() => { if(mm.on) update(meRef, { ts:Date.now() }).catch(() => {}); }, 10000);
-  mm.tick = setInterval(() => { $("mmTimer").textContent = fmtMin(Math.floor((Date.now() - mm.t0) / 1000)); mmTry(); }, 1000);
+  mm.tick = setInterval(() => {
+    $("mmTimer").textContent = fmtMin(Math.floor((Date.now() - mm.t0) / 1000));
+    if(!mm.any && Date.now() - mm.t0 > 30000) $("mmElo").textContent = `Elo của bạn: ${elo} · chưa có ai Elo ngang bạn — huỷ rồi bật "Ghép mọi trình độ" nếu muốn`;
+    mmTry();
+  }, 1000);
 }
 async function mmCleanup(){
   const was = mm.on; mm.on = false;
@@ -4437,7 +4520,7 @@ async function mmTry(){
   if(!mm.on || mm.busy || mm.joining || !mm.last) return;
   const now = Date.now(), waited = now - mm.t0, me = mm.last[user.uid];
   if(!me || me.roomId) return;
-  const cands = Object.values(mm.last).filter(c => c && c.uid && c.uid !== user.uid && !c.roomId && c.time === mm.time && now - (c.ts || 0) < 30000 && (c.uid > user.uid || waited > 8000));
+  const cands = Object.values(mm.last).filter(c => c && c.uid && c.uid !== user.uid && !c.roomId && c.time === mm.time && mmOk(me, c) && now - (c.ts || 0) < 30000 && (c.uid > user.uid || waited > 8000));
   if(!cands.length) return;
   cands.sort((a, b) => Math.abs((a.elo || 1000) - (me.elo || 1000)) - Math.abs((b.elo || 1000) - (me.elo || 1000)));
   mm.busy = true;
@@ -4447,10 +4530,11 @@ async function mmTry(){
 }
 async function mmHost(opp){
   const meRef = ref(db, `mm/queue/${user.uid}`), oppRef = ref(db, `mm/queue/${opp.uid}`);
+  const myE = (mm.last && mm.last[user.uid]) || { elo:1000, any:mm.any };
   const lock = await runTransaction(meRef, cur => (cur && !cur.roomId) ? { ...cur, roomId:"hosting" } : undefined);
   if(!lock.committed) return;
   const r = push(ref(db, "rooms")), key = r.key;
-  const claim = await runTransaction(oppRef, cur => (cur && !cur.roomId) ? { ...cur, roomId:key } : undefined);
+  const claim = await runTransaction(oppRef, cur => (cur && !cur.roomId && mmOk(myE, cur)) ? { ...cur, roomId:key } : undefined);
   if(!claim.committed){
     await runTransaction(meRef, cur => { if(cur && cur.roomId === "hosting"){ const c = { ...cur }; delete c.roomId; return c; } return cur; });
     return;
@@ -4460,7 +4544,7 @@ async function mmHost(opp){
     status:"playing", fen:g.fen(), pgn:"", turn:"w", hostColor, clockSeconds:time, matchmaking:true, createdAt:serverTimestamp() });
   await mmCleanup(); $("mmOv").hidden = true;
   roomId = key; game = new Chess(); positionHistory = new Map(); checkCustomRepetition(); clockSeconds = time;
-  subscribeRoom(key, hostColor);
+  subscribeRoom(key, hostColor); playSound("start");
 }
 async function mmJoin(rid){
   if(mm.joining) return; mm.joining = true;
@@ -4472,7 +4556,7 @@ async function mmJoin(rid){
   await mmCleanup(); $("mmOv").hidden = true;
   if(!val){ alert("Không vào được phòng đấu. Hãy thử tìm trận lại."); return; }
   roomId = rid; game = new Chess(); positionHistory = new Map(); checkCustomRepetition(); clockSeconds = time;
-  subscribeRoom(rid, roomColorFor(val));
+  subscribeRoom(rid, roomColorFor(val)); playSound("start");
 }
 
 // ============================================================================
@@ -4598,11 +4682,145 @@ function renderHistory(){
 $("histClear").onclick = () => { if(!confirm("Xóa toàn bộ lịch sử ván đấu trên thiết bị này?")) return; try{ localStorage.removeItem(HIST_KEY); }catch(e){} renderHistory(); };
 
 let hv = null;
-function openReplay(h){ hv = { h, ply:h.moves.length }; $("histModal").hidden = false; drawReplay(); }
-function drawReplay(){
+const HV_MS = 200; // thời gian phân tích mỗi thế (ms)
+const hvA = { token:0, w:null, res:null };
+function hvStop(){
+  hvA.token++;
+  if(hvA.w){ try{ hvA.w.terminate(); }catch(e){} hvA.w = null; }
+  if(hvA.res){ const r = hvA.res; hvA.res = null; r(null); }
+}
+// Engine phân tích RIÊNG (worker riêng) cho lịch sử — không đụng tới bot đang chơi
+function hvSpawn(forceCdn){
+  return new Promise(async (resolve, reject) => {
+    let w = null, kind = "sf10", settled = false, timer = null;
+    const fail = err => {
+      if(settled) return; settled = true; clearTimeout(timer);
+      try{ w && w.terminate(); }catch(e){}
+      if(kind === "sf19" && !forceCdn) hvSpawn(true).then(resolve, reject); else reject(err);
+    };
+    try{
+      if(!forceCdn && !classicNeeded()){
+        try{
+          const head = await fetch(LOCAL_SF, { method:"HEAD", cache:"no-store" });
+          if(head.ok && /javascript/.test(head.headers.get("content-type") || "")){ w = new Worker(LOCAL_SF); kind = "sf19"; }
+        }catch(e){}
+      }
+      if(!w){
+        const res = await fetch(CELESTIAL_CDN), t = await res.text();
+        w = new Worker(URL.createObjectURL(new Blob([t], { type:"application/javascript" })));
+      }
+      timer = setTimeout(() => fail(new Error("timeout")), kind === "sf19" ? 12000 : 40000);
+      w.onerror = () => fail(new Error("worker"));
+      w.onmessage = e => {
+        const line = String(e.data || "").trim();
+        if(line === "uciok"){
+          w.postMessage("setoption name Hash value 32");
+          if(kind === "sf19"){ w.postMessage("setoption name Threads value 1"); w.postMessage("setoption name UCI_LimitStrength value false"); }
+          w.postMessage("setoption name MultiPV value 2"); w.postMessage("setoption name Skill Level value 20"); w.postMessage("isready");
+        }else if(line === "readyok" && !settled){ settled = true; clearTimeout(timer); resolve({ w, kind }); }
+      };
+      w.postMessage("uci");
+    }catch(err){ fail(err); }
+  });
+}
+function hvEvalFen(w, fen){
+  return new Promise(res => {
+    hvA.res = res;
+    const sc = {};
+    w.onmessage = e => {
+      const line = String(e.data || "").trim();
+      if(line.startsWith("info ") && line.includes(" score ") && !/bound/.test(line)){
+        const pv = Number((line.match(/multipv (\d+)/) || [0, 1])[1]);
+        const mt = line.match(/score mate (-?\d+)/), cp = line.match(/score cp (-?\d+)/);
+        if(mt){ const v = Number(mt[1]); sc[pv] = v > 0 ? 10000 - v : -10000 - v; }
+        else if(cp) sc[pv] = Number(cp[1]);
+      }else if(line.startsWith("bestmove")){
+        const b = line.split(" ")[1];
+        if(hvA.res === res) hvA.res = null;
+        res({ s1: sc[1] ?? 0, s2: sc[2] ?? null, best: (b && b !== "(none)") ? b : null });
+      }
+    };
+    w.postMessage("position fen " + fen);
+    w.postMessage("go depth 13 movetime " + HV_MS);
+  });
+}
+function hvProg(done, total, txt){
+  const box = $("hvAn"); if(!box) return;
+  box.innerHTML = `<h4>📊 Bảng phân tích ván đấu</h4><div class="rv-prog"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><p class="notice" style="margin:6px 0 0">${txt || `Đang phân tích ${done}/${total} vị trí…`}</p>`;
+}
+async function hvAnalyze(h){
+  hvStop();
+  const my = hvA.token, box = $("hvAn");
+  if(!box) return;
+  if(h.an && h.an.v === 1 && Array.isArray(h.an.k) && h.an.k.length === h.moves.length){ hvRenderAn(); return; } // đã phân tích trước đó → hiện luôn
+  if(!h.moves.length){ box.innerHTML = ""; return; }
+  const g = new Chess(), fens = [g.fen()], mv = [];
+  for(const san of h.moves){ const r = g.move(san); if(!r){ box.innerHTML = '<h4>📊 Bảng phân tích ván đấu</h4><p class="notice">Ván này không phân tích được.</p>'; return; } mv.push(r); fens.push(g.fen()); }
+  hvProg(0, fens.length, "Đang tải engine phân tích…");
+  let eng;
+  try{ eng = await hvSpawn(false); }
+  catch(e){ if(my === hvA.token) box.innerHTML = '<h4>📊 Bảng phân tích ván đấu</h4><p class="notice">Không tải được engine phân tích — kiểm tra mạng rồi mở lại ván này.</p>'; return; }
+  if(my !== hvA.token){ try{ eng.w.terminate(); }catch(e){} return; }
+  hvA.w = eng.w;
+  const res = [], seen = new Map();
+  for(let i = 0; i < fens.length; i++){
+    if(my !== hvA.token) return;
+    const t = new Chess(fens[i]);
+    if(t.game_over()){ res[i] = { s1: t.in_checkmate() ? -10000 : 0, s2:null, best:null }; continue; }
+    const key = lkey(fens[i]);
+    if(seen.has(key)){ res[i] = seen.get(key); continue; }
+    const r = await hvEvalFen(eng.w, fens[i]);
+    if(!r || my !== hvA.token) return;
+    res[i] = r; seen.set(key, r);
+    if(hv && hv.h === h) hvProg(i + 1, fens.length);
+  }
+  if(my !== hvA.token) return;
+  const an = { v:1, k:[], l:[], b:[], ev:[] };
+  for(let i = 0; i < mv.length; i++){
+    const c = liveClassify(res[i], res[i + 1], mv[i], fens[i + 1]);
+    let bestSan = "";
+    if(res[i].best && c.uci !== res[i].best){
+      try{ const r = new Chess(fens[i]).move({ from:res[i].best.slice(0,2), to:res[i].best.slice(2,4), promotion:res[i].best[4] || "q" }); if(r) bestSan = r.san; }catch(e){}
+    }
+    an.k.push(c.k); an.l.push(Math.round(c.loss * 10) / 10); an.b.push(bestSan);
+  }
+  for(let i = 0; i < fens.length; i++){ const wp = winPct(res[i].s1); an.ev.push(Math.round(fens[i].split(" ")[1] === "w" ? wp : 100 - wp)); }
+  h.an = an;
+  try{ const list = loadHist(), t = list.find(x => x.id === h.id); if(t){ t.an = an; storeHist(list); } }catch(e){}
+  hvStop(); // xong việc: tắt engine để nhẹ máy
+  if(hv && hv.h === h) drawReplay();
+}
+function hvRenderAn(){
+  const box = $("hvAn"); if(!box || !hv || !hv.h.an) return;
+  const h = hv.h, an = h.an;
+  const cnt = { w:{}, b:{} }, acc = { w:[], b:[] };
+  an.k.forEach((k, i) => {
+    const sd = i % 2 ? "b" : "w";
+    cnt[sd][k] = (cnt[sd][k] || 0) + 1;
+    acc[sd].push(Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * (an.l[i] || 0)) - 3.1669)));
+  });
+  const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) + "%" : "–";
+  const me = h.local ? null : h.human;
+  const col = sd => `${sd === "w" ? "⚪ Trắng" : "⚫ Đen"}${me === sd ? " (Bạn)" : ""}`;
+  let tb = `<div class="rv-row rv-head hv-row"><span></span><b>${col("w")}</b><b>${col("b")}</b></div><div class="rv-row hv-row"><span>Độ chính xác</span><b>${avg(acc.w)}</b><b>${avg(acc.b)}</b></div>`;
+  Object.keys(BADGES).filter(k => k !== "del").forEach(k => {
+    tb += `<div class="rv-row hv-row"><span><i class="rv-dot" style="background:${BADGES[k].c}">${BADGES[k].sym}</i>${BADGES[k].name}</span><b>${cnt.w[k] || 0}</b><b>${cnt.b[k] || 0}</b></div>`;
+  });
+  // đồ thị thế trận: vùng sáng = phần ưu thế của Trắng
+  const n = an.ev.length - 1, W = 300, H = 64;
+  const px = i => (n ? i / n * W : 0).toFixed(1), py = v => (H - v / 100 * H).toFixed(1);
+  const pts = an.ev.map((v, i) => `${px(i)},${py(v)}`).join(" ");
+  const svg = `<svg class="hv-graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><rect width="${W}" height="${H}" fill="#0d1620"/><polygon points="0,${H} ${pts} ${W},${H}" fill="#e8e2d2" opacity=".9"/><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#e0c07a" stroke-width=".6" stroke-dasharray="3 3"/><polyline points="${pts}" fill="none" stroke="#e0c07a" stroke-width="1.4"/><line x1="${px(hv.ply)}" y1="0" x2="${px(hv.ply)}" y2="${H}" stroke="#ef8a8a" stroke-width="1.6"/></svg>`;
+  box.innerHTML = `<h4>📊 Bảng phân tích ván đấu</h4>${svg}<div class="hv-hint notice">Vùng sáng = Trắng đang ưu thế · chạm vào đồ thị để nhảy tới nước đó</div>${tb}`;
+  const sv = box.querySelector("svg");
+  sv.onclick = ev => { const r = sv.getBoundingClientRect(); hvGo(Math.round((ev.clientX - r.left) / r.width * n), true); };
+}
+function openReplay(h){ hv = { h, ply:h.moves.length }; $("histModal").hidden = false; drawReplay(); hvAnalyze(h); }
+function drawReplay(snd){
   const { h, ply } = hv, g = new Chess(), vh = [];
   for(let i = 0; i < ply; i++) vh.push(g.move(h.moves[i]));
   const last = vh[vh.length - 1], bd = g.board(), flip = h.human === "b";
+  if(snd && last) playSound(sfxFor(last, g));
   let sq = "";
   for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++){
     const rr = flip ? 7 - r : r, cc = flip ? 7 - c : c, p = bd[rr][cc], name = "abcdefgh"[cc] + (8 - rr);
@@ -4613,24 +4831,31 @@ function drawReplay(){
   $("hvCapTop").innerHTML = capHTML(vh, h.human === "w" ? "b" : "w");
   $("hvCapBot").innerHTML = capHTML(vh, h.human);
   $("hvTitle").textContent = h.label;
-  $("hvSub").textContent = `${fmtDate(h.date)} · ${(RES_TAG[h.result] || ["", h.result])[1]} · nước ${ply}/${h.moves.length}`;
+  let sub = `${fmtDate(h.date)} · ${(RES_TAG[h.result] || ["", h.result])[1]} · nước ${ply}/${h.moves.length}`;
+  if(h.an && ply > 0){
+    const k = h.an.k[ply - 1], B = BADGES[k];
+    if(B){ sub += ` · ${B.name}`; if(h.an.b[ply - 1] && (k === "inacc" || k === "mistake" || k === "blunder")) sub += ` (tốt hơn: ${h.an.b[ply - 1]})`; }
+  }
+  $("hvSub").textContent = sub;
+  const bdg = i => { const k = h.an && h.an.k[i], B = k && BADGES[k]; return B ? `<i class="mv-b" style="background:${B.c}" title="${B.name}">${B.sym}</i>` : ""; };
   let mv = "";
   for(let i = 0; i < h.moves.length; i += 2){
-    mv += `<div class="move-row"><span>${i/2 + 1}.</span><a data-p="${i+1}" class="${ply === i+1 ? "on" : ""}">${h.moves[i]}</a>${h.moves[i+1] ? `<a data-p="${i+2}" class="${ply === i+2 ? "on" : ""}">${h.moves[i+1]}</a>` : "<span></span>"}</div>`;
+    mv += `<div class="move-row"><span>${i/2 + 1}.</span><a data-p="${i+1}" class="${ply === i+1 ? "on" : ""}">${h.moves[i]}${bdg(i)}</a>${h.moves[i+1] ? `<a data-p="${i+2}" class="${ply === i+2 ? "on" : ""}">${h.moves[i+1]}${bdg(i+1)}</a>` : "<span></span>"}</div>`;
   }
   $("hvMoves").innerHTML = mv;
-  $("hvMoves").querySelectorAll("[data-p]").forEach(a => a.onclick = () => { hv.ply = Number(a.dataset.p); drawReplay(); });
+  $("hvMoves").querySelectorAll("[data-p]").forEach(a => a.onclick = () => hvGo(Number(a.dataset.p), true));
   const on = $("hvMoves").querySelector(".on"); if(on) on.scrollIntoView({ block:"nearest" });
+  if(h.an) hvRenderAn();
 }
-const hvGo = k => { if(hv){ hv.ply = Math.max(0, Math.min(hv.h.moves.length, k)); drawReplay(); } };
+const hvGo = (k, snd) => { if(hv){ const old = hv.ply; hv.ply = Math.max(0, Math.min(hv.h.moves.length, k)); drawReplay(snd || Math.abs(hv.ply - old) === 1); } };
 $("hvFirst").onclick = () => hvGo(0);
 $("hvPrev").onclick = () => hv && hvGo(hv.ply - 1);
 $("hvNext").onclick = () => hv && hvGo(hv.ply + 1);
 $("hvLast").onclick = () => hv && hvGo(hv.h.moves.length);
-$("hvClose").onclick = () => { $("histModal").hidden = true; };
+$("hvClose").onclick = () => { hvStop(); $("histModal").hidden = true; };
 document.addEventListener("keydown", e => {
   if($("histModal").hidden || !hv) return;
-  if(e.key === "ArrowLeft") hvGo(hv.ply - 1); else if(e.key === "ArrowRight") hvGo(hv.ply + 1); else if(e.key === "Escape") $("histModal").hidden = true;
+  if(e.key === "ArrowLeft") hvGo(hv.ply - 1); else if(e.key === "ArrowRight") hvGo(hv.ply + 1); else if(e.key === "Escape"){ hvStop(); $("histModal").hidden = true; }
 });
 
 restoreSavedGame();
