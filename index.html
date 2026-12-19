@@ -2485,7 +2485,6 @@ function skinEquip(kind, id){
   }
   if(id==="primal")loadPrimal();
   if(id==="atlantis")loadAtlantis();
-  shareSeaSkin();
   if(kind==="set" || worlds[id])previewCollectionSound(id);
   try{ render(); renderCaptured(); }catch(e){}
   renderSkins();
@@ -3368,16 +3367,45 @@ const spriteCache = {};
 // bung bui o chan cot roi phap phoi vai giay va dung yen tren ban.
 // The 13 Blender poses share one hinge and camera. Only the presentation changes.
 function seaFinale(){
-  return !reviewMode && (boardSkin==="atlantis" ||
-    (isOnlineGame && onlineRoomData?.[human==="w"?"seaB":"seaW"]===true));
+  return !reviewMode && boardSkin==="atlantis" && pieceSkin==="atlantis";
 }
-// Cosmetic room metadata must never hold up a move.
-function shareSeaSkin(){
-  if(!isOnlineGame || !roomId || !onlineRoomData || !fbReady || matchRecorded)return;
-  const key=human==="w"?"seaW":"seaB",active=boardSkin==="atlantis";
-  if(!!onlineRoomData[key]!==active)
-    update(ref(db,"rooms/"+roomId),{[key]:active}).catch(()=>{});
-
+const seaWindup=.72;
+function drawRoyalTrident(g,hit){
+  const gold=g.createLinearGradient(-.31,-.1,.31,.05);
+  ["#673316","#f5b840","#ffefac","#b86518","#ffffe0","#de922b","#673316"].forEach((c,i)=>gold.addColorStop(i/6,c));
+  const blade=(path,fill,edge=false)=>{
+    const p=new Path2D(path);
+    if(edge){g.strokeStyle="#301b16";g.lineWidth=.022;g.stroke(p)}
+    g.fillStyle=fill;g.fill(p);
+  };
+  g.save();
+  g.lineJoin="round";g.shadowColor="#12daff";g.shadowBlur=12;
+  blade("M0 -.56 L.103 -.29 .047 -.32 .052 .08 .028 .36 0 .49 -.028 .36 -.052 .08 -.047 -.32 -.103 -.29Z",gold,true);
+  g.shadowBlur=0;
+  blade("M0 -.52 L0 -.235 .079 -.31Z","#fff5cd");
+  blade("M0 -.41 L.023 -.28 0 .31 -.023 -.28Z","#064356");
+  blade("M0 -.37 L.01 -.26 0 .26 -.01 -.26Z","#70ffff");
+  for(const dir of [-1,1]){
+    g.save();g.scale(dir,1);
+    blade("M.022 .083 C.1 -.018 .34 .035 .305 -.27 L.37 -.218 .306 -.465 .182 -.235 .249 -.27 Q.23 -.128 .132 -.131 L.17 -.196 Q.069 -.174 .022 -.087Z",gold,true);
+    blade("M.306 -.44 L.287 -.253 .222 -.267Z","#fff7d8");
+    blade("M.306 -.44 L.338 -.26 .287 -.253Z","#ae5e1b");
+    blade("M.062 -.031 Q.245 -.06 .281 -.224 Q.276 -.035 .062 .009Z","#004865");
+    blade("M.073 -.022 Q.228 -.058 .26 -.146 Q.223 -.033 .073 -.006Z","#36f9ff");
+    blade("M0 .152 Q.071 .117 .133 .037 Q.05 .062 0 .029Z",gold,true);
+    g.restore();
+  }
+  blade("M0 -.182 L.12 -.039 0 .116 -.12 -.039Z",gold,true);
+  const jewel=g.createRadialGradient(-.025,-.077,.004,0,-.04,.091);
+  ["#fff","#4dffff","#008eae","#031735"].forEach((c,i)=>jewel.addColorStop(i/3,c));
+  blade("M0 -.135 Q.143 -.036 0 .068 Q-.143 -.036 0 -.135Z",jewel,true);
+  for(let i=0;i<3;i++){g.fillStyle=gold;g.fillRect(-.042,.18+i*.06,.084,.024)}
+  if(hit>0 && hit<.46){
+    const k=Math.sin(hit*Math.PI/.46);
+    g.translate(-.023,-.071);g.scale(k,k);g.shadowColor="#2affff";g.shadowBlur=14;
+    blade("M0 -.18 L.017 -.016 .15 0 .017 .016 0 .18 -.017 .016 -.15 0 -.017 -.016Z","#fff");
+  }
+  g.restore();
 }
 function seaSound(t){
   const c=audioCtx;
@@ -3399,8 +3427,10 @@ function seaSound(t){
     src.start(start);src.stop(start+d);
   }
   swell(0,.85,145,2300,.48,.38);
-  swell(.31,.84,3200,440,.31,.054);
-  for(const f of [112,117,64])swell(.36,.84,790,165,.092,.19,f);
+  swell(.44,1.15,3200,440,.31,.105);
+  for(const f of [112,117,64])swell(.64,1.31,790,165,.092,.31,f);
+  swell(1.37,.45,280,1800,.3,.24);
+  t+=seaWindup;
   sfxHit(t+1.02,385,.52,.16,{low:79,n:1.6});
   sfxHit(t+1.04,1720,.22,.08,{low:145});
   swell(1.19,.94,2000,95,.55,.16);
@@ -3412,7 +3442,10 @@ function seaSound(t){
 }
 function drawAbyss(col,row,color,age){
   const g=abyss.getContext("2d");
-  const t=reducedMotion.matches?3:age/1000;
+  // Stretch the breach and wind-up, keeping the snap and impact fast.
+  const elapsed=reducedMotion.matches?4:age/1000;
+  const t=elapsed<.21?elapsed:elapsed<1.07 ? .21+(elapsed-.21)*.53/.86:
+    elapsed<.87+seaWindup ? .74+(elapsed-1.07)*.13/(seaWindup-.2):elapsed-seaWindup;
   const ease=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
   const rise=ease(.21,.74),bite=ease(.87,1.055),sink=ease(1.14,1.68),seal=ease(1.82,2.04);
   const dir=col<4?-1:1,dx=.055*dir,dy=.04;
@@ -3431,7 +3464,6 @@ function drawAbyss(col,row,color,age){
   g.translate(x+(4-x)*focus,y+(4-y)*focus);
   g.scale(zoom,zoom);
   if(focus && reefImage.naturalWidth){
-    if(boardSkin!=="atlantis")g.globalAlpha=focus;
     g.drawImage(reefImage,-x-8*16.1/67.8,-y-8*16.35/67.8,8/.678,8/.678);
     g.globalAlpha=1;
     g.drawImage(canvas,-x,-y,8,8);
@@ -3488,8 +3520,10 @@ function drawAbyss(col,row,color,age){
     surf.addColorStop(0,"#04769700");surf.addColorStop(.57,"#006b92e8");surf.addColorStop(1,"#002743");
     g.beginPath();g.ellipse(-.29,-.54,2.31,1.78,0,0,7);g.clip();
     g.save();
-    g.translate(-.24*(1-rise)+sink*.26,2.34*(1-rise)+2.53*sink-.07*Math.sin(t*9));
-    g.rotate(.28*(1-rise)-.16*bite+.49*sink);
+    const wind=ease(.61,.775)*(1-ease(.79,.917)),strike=ease(.805,.935)*(1-ease(.935,1.15));
+    g.translate(-.24*(1-rise)+sink*.26-.13*wind+.085*strike,
+      2.34*(1-rise)+2.53*sink-.07*Math.sin(elapsed*8)+.085*wind-.09*strike);
+    g.rotate(.28*(1-rise)-.16*bite+.49*sink-.12*wind+.075*strike);
     const frame=Math.round(12*ease(.23,.7)*(1-bite));
     g.drawImage(jaws,frame%4*420,Math.floor(frame/4)*420,420,420,-2,-2,4,4);
     g.restore();
@@ -3542,13 +3576,8 @@ function drawAbyss(col,row,color,age){
     g.translate(tx,ty);
     g.rotate(dir*(flight ? .49+.46*flight:.49*Math.exp(-hit*13)*Math.cos(36*hit)));
     g.scale(extent,extent);g.translate(0,-.49);
-    g.shadowColor='#00ecff';g.shadowBlur=12;
-    const metal=g.createLinearGradient(-.34,0,.34,.18);
-    ['#c37422','#fff9ba','#d69834','#fffcbe','#ae5814'].forEach((v,i)=>metal.addColorStop(i/4,v));
-    g.fillStyle=metal;g.strokeStyle='#49220c';g.lineWidth=.024;
-    const spear=new Path2D("M0 -.52 L.112 -.25 .045 -.29 .045 -.05 Q.24 -.075 .24 -.24 L.18 -.22 .31 -.44 .36 -.18 .31 -.22 Q.31 0 .046 .06 L.035 .38 0 .49 -.035 .38 -.046 .06 Q-.31 0 -.31 -.22 L-.36 -.18 -.31 -.44 -.18 -.22 -.24 -.24 Q-.24 -.075 -.045 -.05 L-.045 -.29 -.112 -.25Z");
-    g.stroke(spear);g.fill(spear);g.shadowBlur=0;g.fillStyle="#00344d";circle(0,0,.081);
-    g.fillStyle="#50ffff";circle(0,0,.051);g.restore();
+    drawRoyalTrident(g,hit);
+    g.restore();
   }
 }
 let mateFlagKey = "", mateFlagStart = 0, mateFlagRaf = 0;
@@ -3560,7 +3589,7 @@ function syncMateFlag(key, nowT){
       ? animating.start+animating.duration+(animating.hatch?HATCH_MS:0)
       : nowT + (key && animating ? 260 : 0);
   }
-  if(key && nowT - mateFlagStart < 3400 && !mateFlagRaf){
+  if(key && nowT - mateFlagStart < (key.startsWith("leviathan:")?3400+seaWindup*1000:3400) && !mateFlagRaf){
     mateFlagRaf = requestAnimationFrame(() => { mateFlagRaf = 0; drawBoardCanvas(); });
   }
   if(!key && mateFlagRaf){ cancelAnimationFrame(mateFlagRaf); mateFlagRaf = 0; }
@@ -5492,7 +5521,7 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
     const signStr = delta > 0 ? `+${delta}` : `${delta}`;
     const resText = resultForHuman === "win" ? "🎉 Bạn thắng!" : resultForHuman === "loss" ? "Bạn thua!" : "🤝 Hoà cờ!";
     $("gameStatus").textContent = `${reason} · ${resText} (${signStr} Elo → ${eloAfter})`;
-    showEloResult({ result: resultForHuman, reason, opp: opponentName, before: eloBefore, after: eloAfter }, resignedColor ? 1300 : game.in_checkmate() && seaFinale() && !reducedMotion.matches ? Math.max(750,mateFlagStart+2980-performance.now()) : 750);
+    showEloResult({ result: resultForHuman, reason, opp: opponentName, before: eloBefore, after: eloAfter }, resignedColor ? 1300 : game.in_checkmate() && seaFinale() && !reducedMotion.matches ? Math.max(750,mateFlagStart+2980+seaWindup*1000-performance.now()) : 750);
   } catch(err) {
     console.error("Lỗi cập nhật Elo:", err);
   }
@@ -6103,8 +6132,6 @@ function subscribeRoom(id, myColor) {
     const checked=verifiedRoomGame(data,onlineRoomData);
     if(!checked){fairPlayNotice(true);return;}
     onlineRoomData = data;
-    if(firstSnapshot)shareSeaSkin();
-    if(seaFinale())loadAtlantis();
     if(!matchRecorded) saveRoomKey(id, myColor); // gia hạn thời hạn nhớ phòng
 
     // Phát hiện đầu hàng từ đối thủ
