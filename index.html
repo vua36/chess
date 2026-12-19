@@ -869,6 +869,36 @@ body:has(#home.active) main{padding-top:0!important}
 <style id="skinStyle">
 .cardw.cardf .skin-ico{font-size:8.5cqw;margin-left:8cqw;line-height:1;flex:none;filter:drop-shadow(0 0 1cqw #f0b84a66)}
 #skins{padding:0 0 calc(120px + env(safe-area-inset-bottom))}
+body .board-shell.artBoard:not(.fullscreen){
+  border:clamp(8px,2vw,14px) solid transparent!important;
+  border-radius:12px!important;
+  background:linear-gradient(var(--rim),var(--rim)) padding-box,
+    var(--inlay) center / 100% 100% border-box!important;
+  box-shadow:0 0 0 1px var(--trim),0 0 0 4px var(--rim),0 10px 26px #0008!important;
+}
+.artBoard:not(.fullscreen)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--trim),inset 0 0 9px #0006;
+  background:radial-gradient(circle at 0 0,var(--trim) 0 1.2%,transparent 1.3%),
+  radial-gradient(circle at 0 100%,var(--trim) 0 1.2%,transparent 1.3%),
+  radial-gradient(circle at 100% 0,var(--trim) 0 1.2%,transparent 1.3%),
+  radial-gradient(circle at 100% 100%,var(--trim) 0 1.2%,transparent 1.3%);
+}
+.sk-sets{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
+.sk-collection{padding:13px;border-radius:17px;background:linear-gradient(135deg,var(--rim),#101019 87%);border:1px solid var(--trim);color:#fff}
+.sk-collection h4{font-size:17px;margin:0 0 5px;color:var(--trim)}
+.sk-collection small{font-size:13px;color:#f6efec}
+.sk-collection canvas{width:100%;display:block;margin:12px 0;border-radius:9px}
+.sk-actions{display:flex;gap:8px}
+.sk-actions button{min-height:42px;font:700 13px system-ui;border:1px solid var(--trim);border-radius:10px;color:var(--trim);background:#0a0d1780;flex:1;padding:7px}
+.sk-actions button:last-child{background:var(--trim);color:#191725;flex:1.5}
+.sk-actions button:disabled{opacity:.8}
+#skins .sk-item{gap:10px}
+@media(max-width:480px){
+  #skins .sk-item{display:grid;grid-template-columns:76px 1fr;padding:10px;gap:6px 12px}
+  #skins .sk-item :is(.sk-bd,.sk-pc){grid-row:span 2;width:76px;height:76px}
+  #skins .sk-item :is(.sk-eq,.sk-badge){justify-self:start}
+}
 .sk-wrap{max-width:720px;margin:0 auto;padding:12px}
 .sk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .sk-head h2{margin:0}
@@ -1188,7 +1218,7 @@ body .board-shell.sk-fut.fullscreen #boardCanvas{background:var(--fut-frame) cen
 <section id="skins" class="section">
   <div class="sk-wrap"><div class="panel">
     <div class="sk-head"><h2 id="skTitle">🎨 Skin</h2><button class="ghost" id="skBack" type="button">← Sảnh chính</button></div>
-    <p class="notice" id="skSub">Chọn mục bạn muốn tuỳ chỉnh.</p>
+    <p class="notice" id="skSub">Phối bàn và quân riêng hoặc chọn cả bộ bên dưới.</p>
     <div id="skBody"></div>
   </div></div>
 </section>
@@ -1622,10 +1652,13 @@ function moveSound(mv, duration){
   const pitch=({p:1160,n:940,b:1030,r:750,q:865,k:685}[mv.piece] || 950);
   const capture=mv.captured || /[ce]/.test(mv.flags);
   const castle=/[kq]/.test(mv.flags);
-  const notes=promotionNotes[mv.promotion];
+  const notes=promotionNotes[mv.promotion], theme=activeWorld();
   return t=>{
     const land=t+duration;
-    if(future){
+    if(theme){
+      worldSound(theme,land,pitch,capture);
+      if(castle)worldSound(theme,land+.108,750,false);
+    } else if(future){
       if(duration) magneticClick(t,pitch*1.55,.085);
       futureImpact(land,pitch,capture);
       if(castle) futureImpact(land+.104,750,false);
@@ -1768,6 +1801,301 @@ const PIECE_SKINS = {
   goldjade: { name:"Vàng & Ngọc",  desc:"Quân Trắng dát vàng, quân Đen ngọc lục bảo" },
   future:   { name:"Tương lai",    desc:"Quân pha lê – giáp neon, ánh xanh điện" }
 };
+// Các bộ sưu tập dùng chung mã để có thể phối bàn và quân độc lập.
+const worlds={
+  sakura:{name:"Vườn anh đào",army:"Võ sĩ hoa đào",desc:"Cánh hoa bay · tiếng đàn gảy",style:"Mái chùa, mũ giáp và sơn mài đỏ",light:"#ffe3da",dark:"#a35770",rim:"#56213c",gold:"#ffbfad",ink:"#44132b",gem:"#ff476e",spark:"#ff94b7"},
+  magma:{name:"Miệng núi lửa",army:"Kỵ sĩ dung nham",desc:"Đá nứt, tàn lửa · trống trận",style:"Giáp gai đá đen và lõi lửa",light:"#edb589",dark:"#613734",rim:"#381b22",gold:"#ffad52",ink:"#291324",gem:"#ff5215",spark:"#ffbc38"},
+  tide:{name:"Thủy cung",army:"Vệ binh san hô",desc:"Sóng lăn tăn · bọt nước vỡ",style:"Ngọc trai, vây cá và đinh ba",light:"#b7ede5",dark:"#237486",rim:"#063e5c",gold:"#71fff4",ink:"#062c46",gem:"#0ccdb8",spark:"#7cffff"},
+  nova:{name:"Dải ngân hà",army:"Tinh linh mặt trăng",desc:"Chòm sao · chuông pha lê",style:"Trăng khuyết và những vì sao tím",light:"#d6ccff",dark:"#554789",rim:"#251849",gold:"#dcc0ff",ink:"#211344",gem:"#a060ff",spark:"#ffe2ff"},
+  nile:{name:"Đền mặt trời",army:"Vương triều Pharaoh",desc:"Cát vàng · nhịp kim loại",style:"Vàng chạm khắc và đá lưu ly",light:"#f4d797",dark:"#42716c",rim:"#163e41",gold:"#ffce62",ink:"#0c303c",gem:"#00b99d",spark:"#ffdb62"}
+};
+for(const [id,w] of Object.entries(worlds)){
+  BOARD_SKINS[id]=w;
+  PIECE_SKINS[id]={name:w.army,desc:w.style};
+}
+const motifs={
+  sakura:"M0 1C-14-5-7-15 0-10C7-15 14-5 0 1",
+  magma:"M0-13L6 0L-2 11L-5 1Z",
+  tide:"M0-10A10 10 0 1 0 .01-10Z",
+  nova:"M0-14L3-3L12 0L3 3L0 14L-3 3L-12 0L-3-3Z",
+  nile:"M0-10L8 0L0 10L-8 0Z"
+};
+function drawMotif(g,id,x,y,scale,angle,paint){
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);
+  g.fillStyle=g.strokeStyle=paint;
+  const path=new Path2D(motifs[id]);
+  if(id==="tide"){
+    g.lineWidth=2.2;g.stroke(path);g.fillRect(-5,-6,4,3);
+  }else g.fill(path);
+  g.restore();
+}
+// Một lớp nền tĩnh cho toàn bàn. Không tính lại hoa văn mỗi khung hình.
+let worldBackdrop=null;
+// Bốn dải họa tiết nằm ngoài vùng tương tác, dùng lại khi thay đổi kích thước.
+const inlayCache={};
+function inlay(id){
+  if(inlayCache[id])return inlayCache[id];
+  const w=worlds[id], panel=document.createElement("canvas");
+  panel.width=panel.height=768;
+  const g=panel.getContext("2d");
+  g.fillStyle=w.rim;g.fillRect(0,0,768,768);
+  for(let side=0;side<4;side++){
+    const band=g.createLinearGradient(0,0,0,17);
+    band.addColorStop(0,w.ink);band.addColorStop(.55,w.dark);band.addColorStop(1,w.ink);
+    g.fillStyle=band;g.fillRect(16,0,736,17);
+    g.strokeStyle=w.gold;g.lineWidth=1.5;
+    g.stroke(new Path2D("M21 2H747M21 15H747"));
+    for(let i=0;i<=32;i++){
+      const x=32+i*22;
+      if(i%4===0){
+        if(id==="sakura"){
+          for(let j=0;j<5;j++)drawMotif(g,id,x,8.5,.52,j*1.257,w.gold);
+        }else drawMotif(g,id,x,8.5,.57,0,w.gold);
+      }else{
+        g.fillStyle=w.gold;g.fillRect(x-7,8,14,1.6);
+      }
+    }
+    g.translate(768,0);g.rotate(Math.PI/2);
+  }
+  return inlayCache[id]='url("'+panel.toDataURL()+'")';
+}
+function landscape(id,size,count=8){
+  const w=worlds[id], surface=document.createElement("canvas");
+  surface.width=surface.height=size;
+  const g=surface.getContext("2d"), unit=size/count;
+  for(let r=0;r<count;r++)for(let c=0;c<count;c++){
+    const dark=(r+c)%2, x=Math.round(c*unit), y=Math.round(r*unit);
+    g.fillStyle=dark?w.dark:w.light;
+    g.fillRect(x,y,Math.ceil(unit),Math.ceil(unit));
+    g.save();g.translate(x,y);g.scale(unit/100,unit/100);
+    g.beginPath();g.rect(0,0,100,100);g.clip();
+    const shade=g.createLinearGradient(0,0,65,100);
+    shade.addColorStop(0,"#ffffff28");shade.addColorStop(.42,"#ffffff00");shade.addColorStop(1,w.ink+"31");
+    g.fillStyle=shade;g.fillRect(0,0,100,100);
+    const line=dark?w.gold:w.rim;
+    g.globalAlpha=.19;g.strokeStyle=line;g.lineWidth=1.5;
+    g.strokeRect(1,1,98,98);
+    g.translate(50,50);g.rotate((r*3+c*5)%4*Math.PI/2);g.translate(-50,-50);
+    switch(id){
+      case "sakura":
+        g.stroke(new Path2D("M0 82Q24 71 31 37M20 63L53 59M15 69L10 47"));
+        for(const [u,v,k] of [[31,34,1],[53,58,.63],[10,45,.48]]){
+          for(let i=0;i<5;i++)drawMotif(g,id,u,v,k,i*1.257,line);
+        }
+        break;
+      case "magma":
+        g.stroke(new Path2D("M-1 78L24 61L35 70L66 50L79 14L101 5M66 50L86 56L102 92M24 61L11 23L26 0"));
+        g.fillStyle=line;g.fill(new Path2D("M66 50L74 34L79 14L83 8L77 30Z M24 61L38 66L66 50L35 70Z"));
+        break;
+      case "tide":
+        for(let j=0;j<4;j++)for(let i=-1;i<4;i++){
+          g.beginPath();g.arc(i*48+(j%2)*24,36+j*26,24,Math.PI,2*Math.PI);g.stroke();
+          g.beginPath();g.arc(i*48+(j%2)*24,36+j*26,17,Math.PI,2*Math.PI);g.stroke();
+        }
+        break;
+      case "nova":
+        g.stroke(new Path2D("M9 25L43 39L68 16L86 52L51 82"));
+        for(const [u,v] of [[9,25],[43,39],[68,16],[86,52],[51,82]])drawMotif(g,id,u,v,.46,0,line);
+        for(let i=0;i<18;i++)g.fillRect((i*41+r*13)%100,(i*i*7+c*23)%100,2,2);
+        break;
+      case "nile":
+        g.stroke(new Path2D("M6 94V6H94V94ZM12 26V12H26V18H18M88 74V88H74V82H82M50 23L74 50L50 77L26 50Z"));
+        drawMotif(g,id,50,50,1.35,0,line);break;
+    }
+    g.restore();
+  }
+  return surface;
+}
+// Đường nét từng bộ quân theo hệ tọa độ 100 × 100.
+const crests={
+  sakura:{
+    k:"M29 49L14 25L38 35L45 24V17H36V10H45V4H55V10H64V17H55V24L62 35L86 25L71 49Z",
+    q:"M25 48L12 22L34 31L30 14L44 25L50 8L56 25L70 14L66 31L88 22L75 48Z",
+    r:"M18 49L8 43Q24 42 31 31L19 28L14 20L26 23L42 15H58L74 23L86 20L81 28L69 31Q76 42 92 43L82 49Z",
+    b:"M34 49Q19 33 50 10L61 20L46 35L66 26Q75 40 66 49Z",
+    n:"M23 79Q27 60 50 49L41 45L22 54L14 44L33 23L26 9L47 16L66 8L64 21Q86 36 75 56L86 68L75 67L76 79Z",
+    p:"M35 48A19 19 0 1 1 65 48Z"
+  },
+  magma:{
+    k:"M30 49L16 20L38 32L45 25V17H36V10H45V4H55V10H64V17H55V25L62 32L84 20L70 49Z",
+    q:"M30 49L12 12L34 31L32 9L43 23L50 5L57 23L68 9L66 31L88 12L70 49Z",
+    r:"M30 49L19 34L14 13L34 19V30H43V14H57V30H66V19L86 13L81 34L70 49Z",
+    b:"M31 49L26 38L35 21L50 6L61 17L44 36L67 25L74 38L69 49Z",
+    n:"M20 79L33 59L52 47L41 43L21 54L10 43L30 25L25 7L46 17L68 8L62 20L82 22L74 30L91 44L78 45L88 64L76 60L81 79Z",
+    p:"M36 49L26 34L33 19L50 10L67 19L74 34L64 49Z"
+  },
+  tide:{
+    k:"M30 48Q10 27 24 15L37 34L45 24V17H37V10H45V4H55V10H63V17H55V24L63 34L76 15Q90 27 70 48Z",
+    q:"M31 49Q14 38 13 16Q24 30 37 30L32 14L46 26L50 6L54 26L68 14L63 30Q76 30 87 16Q86 38 69 49Z",
+    r:"M29 49Q30 40 19 34Q10 29 17 16L31 16V28H42V12H58V28H69V16H83Q90 29 81 34Q70 40 71 49Z",
+    b:"M35 49Q17 35 50 8L61 19L48 37L66 25Q80 38 65 49Z",
+    n:"M23 79Q23 65 54 48Q46 41 36 50Q16 62 13 43L33 24L37 9L49 17Q69 7 82 20L67 24Q88 27 88 45L75 39Q92 67 73 79Z",
+    p:"M36 49A21 21 0 1 1 64 49Z"
+  },
+  nova:{
+    k:"M28 49Q9 31 27 13Q24 33 43 33L45 19H34V11H45V4H55V11H66V19H55L57 33Q76 33 73 13Q91 31 72 49Z",
+    q:"M26 49L12 19L33 32L29 12L45 28L50 5L55 28L71 12L67 32L88 19L74 49Z",
+    r:"M31 49L18 36V13H33V26H42V16H58V26H67V13H82V36L69 49Z",
+    b:"M35 49Q21 31 50 7L60 18L42 36L66 25Q77 39 65 49Z",
+    n:"M23 79Q31 60 54 46L41 45L23 55L12 46L33 25L34 9L48 17Q72 6 85 26Q71 17 62 25Q92 47 75 79Z",
+    p:"M33 48A22 22 0 1 1 67 48Z"
+  },
+  nile:{
+    k:"M27 49L19 29L37 22L45 29V18H35V10H45V4H55V10H65V18H55V29L63 22L81 29L73 49Z",
+    q:"M31 49L17 14L32 21L38 14L44 20L50 7L56 20L62 14L68 21L83 14L69 49Z",
+    r:"M29 49L19 34L15 15H33V27H42V15H58V27H67V15H85L81 34L71 49Z",
+    b:"M31 49L28 34L50 7L60 20L45 37L66 27L72 34L69 49Z",
+    n:"M20 79L45 49L25 53L10 44L36 29L38 7L52 22L69 8L66 29L84 79Z",
+    p:"M36 49L29 35L32 22L42 15H58L68 22L71 35L64 49Z"
+  }
+};
+function artisanPiece(id,color,type,size){
+  const key=[id,color,type,size].join("-");
+  if(spriteCache[key])return spriteCache[key];
+  const w=worlds[id], white=color==="w", pawn=type==="p";
+  const art=document.createElement("canvas");
+  art.width=art.height=size;
+  const g=art.getContext("2d"), edge=white?w.ink:w.gold;
+  g.scale(size/100,size/100);g.lineJoin="round";
+  if(pawn){g.translate(9,16);g.scale(.82,.82)}
+  const body=g.createLinearGradient(16,0,84,0);
+  const shades=white?[w.gold,"#fff8e6","#ffffff",id==="nile"?"#ffe48e":"#f5e9da",w.gold,"#fff7ea"]
+    :[w.rim,w.dark,w.ink,"#080e1a",w.ink,w.dark];
+  shades.forEach((v,i)=>body.addColorStop([0,.23,.38,.53,.81,1][i],v));
+  function plate(path,fill=body,stroke=edge,weight=3.1){
+    const p=new Path2D(path);
+    g.fillStyle=fill;g.fill(p);
+    if(stroke){g.lineWidth=weight;g.strokeStyle=stroke;g.stroke(p)}
+  }
+  const band=white?w.rim:w.gold, stone=white?w.gem:w.gold;
+  if(type!=="n"){
+    const stems={
+      sakura:"M33 47H67Q57 61 80 78Q50 88 20 78Q43 61 33 47Z",
+      magma:"M31 47H69L64 62L75 57L70 69L82 80H18L30 69L25 57L36 62Z",
+      tide:"M32 47H68Q57 70 81 76Q50 93 19 76Q43 70 32 47Z",
+      nova:"M30 47H70Q50 63 78 80H22Q50 63 30 47Z",
+      nile:"M33 47H67L78 80H22Z"
+    };
+    plate(stems[id]);
+    plate("M50 51H63L63 65L70 76H50Z",w.ink+"32",null);
+    if(id==="nile")plate("M31 57L50 67L69 57L70 63L50 75L30 63Z",band,null);
+    else drawMotif(g,id,50,65,.82,0,stone);
+  }
+  plate(crests[id][type]);
+  if(type==="n"){
+    const mane={
+      sakura:"M44 23L65 13L58 25L73 42L58 35L61 52Z",
+      magma:"M45 23L69 30L60 33L73 53L62 47L66 67Z",
+      tide:"M51 21Q86 35 60 68Q66 43 51 21Z",
+      nova:"M54 22Q81 29 65 63Q68 41 54 22Z",
+      nile:"M57 29L66 34L78 74H68Z"
+    };
+    plate(mane[id],band,null);
+    plate("M28 36L45 28L39 38Z",w.gem,w.ink,2);
+    plate("M37 69L55 53L49 71Z",stone,null);
+  }else{
+    if(type!=="b" && type!=="r"){
+      if(id==="sakura"){
+        for(let i=0;i<5;i++)drawMotif(g,id,50,36,.71,i*1.257,stone);
+      }else if(id==="tide"){
+        plate("M41 33A9 9 0 1 0 59 33A9 9 0 1 0 41 33",white?"#8feae5":"#fff6c7",band,1.7);
+      }else drawMotif(g,id,50,35,.88,0,stone);
+    }
+    if(type==="r")plate("M29 36H71L66 42H34Z",band,null);
+    if(id==="sakura" && type==="p")plate("M28 32L50 35L72 32L67 39H33Z",band,null);
+    plate("M29 47H71L66 54H34Z",band,w.ink,1.8);
+  }
+  const bases={
+    sakura:"M27 75Q50 80 73 75L84 87L78 91H22L16 87Z",
+    magma:"M25 75H75L86 86L79 92H21L14 86Z",
+    tide:"M24 76Q50 81 76 76Q94 89 71 92H29Q6 89 24 76Z",
+    nova:"M28 76H72Q99 85 71 91H29Q1 85 28 76Z",
+    nile:"M23 76H77V81H84V92H16V81H23Z"
+  };
+  plate(bases[id]);
+  plate("M24 83H76L72 88H28Z",band,null);
+  plate("M44 85L50 80L56 85L50 90Z",w.gem,w.ink,1);
+  return spriteCache[key]=art;
+}
+function activeWorld(){
+  return worlds[boardSkin]?boardSkin:worlds[pieceSkin]?pieceSkin:null;
+}
+function worldSound(id,t,pitch,capture){
+  const power=capture?1.1:1, f=pitch/950;
+  if(capture)sfxHit(t,490,.165,.065,{low:111});
+  switch(id){
+    case "sakura":
+      sfxHit(t,710*f,.2*power,.042,{low:165});
+      sfxTone(t+.009,587*f,.119,.24);sfxTone(t+.017,1176*f,.043,.105);break;
+    case "magma":
+      sfxHit(t,396*f,.35*power,.094,{low:98,lg:.83,n:1.2,nf:3.6});
+      sfxHit(t+.043,1680,.102,.032,{n:1.3});break;
+    case "tide":
+      sfxHit(t,420*f,.24*power,.056,{low:140,n:.32});
+      sfxTone(t+.022,698*f,.095,.096);sfxTone(t+.062,1047*f,.063,.112);break;
+    case "nova":
+      sfxHit(t,840*f,.18*power,.037,{n:.42});
+      sfxTone(t,784*f,.098,.29);sfxTone(t+.035,1175*f,.06,.25);
+      sfxTone(t+.07,1568*f,.033,.19);break;
+    case "nile":
+      sfxHit(t,660*f,.28*power,.064,{low:136,nf:3.5});
+      magneticClick(t+.028,1320*f,.13);magneticClick(t+.061,940*f,.075);break;
+  }
+}
+function paintTrail(id,a,t,p1,p2,size){
+  const w=worlds[id], lift=Math.sin(t*Math.PI);
+  ctx.save();ctx.scale(size,size);
+  const x=p1.col+.5+(p2.col-p1.col)*t, y=p1.row+.5+(p2.row-p1.row)*t;
+  for(let i=1;i<=11;i++){
+    const u=Math.max(0,t-i*.027), drift=Math.sin(i*5+t*6)*.23;
+    const tx=p1.col+.5+(p2.col-p1.col)*u+drift;
+    const ty=p1.row+.58+(p2.row-p1.row)*u+(id==="magma"||id==="tide"?-i*.026:Math.cos(i*2)*.19);
+    ctx.globalAlpha=lift*(1-i/13);
+    drawMotif(ctx,id,tx,ty,.004+i%3*.002,i+t*5,i%2?w.spark:w.gold);
+  }
+  ctx.globalAlpha=1;
+  ctx.translate(x,Math.max(.5,y-lift*(a.piece.type==="n" ? .23:.095)));
+  const tilt={sakura:.095,magma:-.072,tide:.11,nova:0,nile:.045}[id];
+  ctx.rotate(tilt*Math.sin(t*2*Math.PI));
+  const zoom=(boardSkin==="future" ? .91:1)+lift*Math.min(1,2*y-1)*(id==="nova" ? .13:.055);
+  ctx.scale(zoom,zoom);
+  ctx.drawImage(pieceSprite(a.piece.color,a.piece.type,Math.round(size)),-.5,-.5,1,1);
+  ctx.restore();
+}
+// Vẽ hiệu ứng cục bộ để không phải vẽ lại cả bàn.
+function worldBurst(id,sq,capture=false){
+  if(!id || reducedMotion.matches)return;
+  const shell=canvas.parentElement, {row,col}=squareToGrid(sq);
+  const owner=game;
+  const size=canvas.clientWidth/8;
+  if(!size)return;
+  const fx=document.createElement("canvas");
+  fx.width=fx.height=240;
+  fx.setAttribute("aria-hidden","true");
+  const x=canvas.offsetLeft+size*(col-.5),y=canvas.offsetTop+size*(row-.5);
+  fx.style.cssText="position:absolute;pointer-events:none;left:"+x+"px;top:"+y+"px;width:"+size*2+"px;height:"+size*2+"px";
+  shell.append(fx);
+  const g=fx.getContext("2d"),w=worlds[id],start=performance.now(),count=capture?18:10;
+  function frame(now){
+    const t=Math.max(0,(now-start)/(capture?510:390));
+    if(t>=1 || game!==owner || activeWorld()!==id){fx.remove();return}
+    g.clearRect(0,0,240,240);
+    g.globalAlpha=1-t*t;
+    const radius=42+(capture?60:39)*(1-(1-t)**3);
+    if(id==="tide"||id==="nova"){
+      g.strokeStyle=w.spark;g.lineWidth=3*(1-t);
+      g.beginPath();g.arc(120,120,radius,0,Math.PI*2);g.stroke();
+    }
+    for(let i=0;i<count;i++){
+      const a=i*2*Math.PI/count+(id==="nile"?t:0);
+      const r=radius*(.85+.15*(i%2));
+      const dy=id==="magma"?-28*t:id==="sakura"?16*t*t:0;
+      drawMotif(g,id,120+Math.cos(a)*r,120+Math.sin(a)*r+dy,(1-t*.7)*.91,a+t*4,i%2?w.spark:w.gold);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 function skinLoad(kind, table){ try{ const v = localStorage.getItem(SKIN_LS[kind]); if(v && table[v]) return v; }catch(e){} return "default"; }
 let boardSkin = skinLoad("board", BOARD_SKINS), pieceSkin = skinLoad("piece", PIECE_SKINS), skinView = null, skinTimer = null;
 function curBoardColors(){ return BOARD_SKINS[boardSkin] || BOARD_SKINS.default; }
@@ -1775,6 +2103,13 @@ function applyBoardSkinCss(){
   const r = document.documentElement.style, s = curBoardColors();
   if(boardSkin === "default"){ r.removeProperty("--sq-l"); r.removeProperty("--sq-d"); }
   else { r.setProperty("--sq-l", s.light); r.setProperty("--sq-d", s.dark); }
+  const frame=document.querySelector(".board-shell");
+  if(frame){
+    frame.classList.toggle("artBoard",!!worlds[boardSkin]);
+    frame.style.setProperty("--trim",s.gold || "");
+    frame.style.setProperty("--rim",s.rim || "");
+    frame.style.setProperty("--inlay",worlds[boardSkin]?inlay(boardSkin):"none");
+  }
   const sh = document.querySelector(".board-shell"); if(sh) sh.classList.toggle("sk-fut", !!s.frame);
 }
 applyBoardSkinCss();
@@ -1846,6 +2181,7 @@ function futPieceSprite(color, type, size){
 }
 // Trả về sprite của skin; null = dùng đường vẽ mặc định
 function skinPieceSprite(skin, color, type, size){
+  if(worlds[skin]) return artisanPiece(skin,color,type,size);
   if(skin === "future") return futPieceSprite(color, type, size);
   if(skin === "royal") return pieceSpriteFallback(color, type, size);
   if(skin === "goldjade"){
@@ -1871,6 +2207,7 @@ function skinPieceSprite(skin, color, type, size){
 const skinSpriteAny = (skin, color, type, size) => skinPieceSprite(skin, color, type, size) || skinBaseSprite(color, type, size);
 
 function skinBoardPreview(id){
+  if(worlds[id])return '<img alt="" class="sk-bd" src="'+landscape(id,176,4).toDataURL()+'">';
   const s = BOARD_SKINS[id]; if(s.frame) return '<div class="sk-bd fut"></div>'; let h = '<div class="sk-bd">';
   for(let r = 0; r < 4; r++) for(let c = 0; c < 4; c++) h += `<i style="background:${(r + c) % 2 ? s.dark : s.light}"></i>`;
   return h + "</div>";
@@ -1893,19 +2230,47 @@ function skinPiecePreview(id){
   return h + "</div>";
 }
 function skinEquip(kind, id){
-  if(kind === "board"){ boardSkin = id; applyBoardSkinCss(); } else { pieceSkin = id; }
-  try{ localStorage.setItem(SKIN_LS[kind], id); }catch(e){}
+  for(const part of kind==="set"?["board","piece"]:[kind]){
+    if(part==="board"){boardSkin=id;applyBoardSkinCss()}else pieceSkin=id;
+    try{localStorage.setItem(SKIN_LS[part],id)}catch(e){}
+  }
+  if(worlds[id])playSound(t=>worldSound(id,t,950,false));
   try{ render(); renderCaptured(); }catch(e){}
   renderSkins();
+}
+function showCollections(body){
+  body.insertAdjacentHTML("beforeend",'<h3>Bộ sưu tập</h3><div class="sk-sets"></div>');
+  const sets=body.querySelector(".sk-sets");
+  for(const [id,w] of Object.entries(worlds)){
+    const on=boardSkin===id && pieceSkin===id;
+    const card=document.createElement("article");
+    card.className="sk-collection";
+    card.style.setProperty("--rim",w.rim);card.style.setProperty("--trim",w.gold);
+    card.innerHTML=`<h4>${w.name} · ${w.army}</h4><small>${w.desc}</small>
+      <canvas width="576" height="192" aria-label="Xem trước ${w.name}"></canvas>
+      <div class="sk-actions"><button type="button">Nghe thử</button>
+      <button type="button" ${on?"disabled":""}>${on?"✓ Đang dùng":"Dùng cả bộ"}</button></div>`;
+    const g=card.querySelector("canvas").getContext("2d");
+    g.drawImage(landscape(id,576,6),0,0);
+    [..."rnbqkp"].forEach((type,i)=>{
+      g.drawImage(artisanPiece(id,"b",type,96),i*96,0);
+      g.drawImage(artisanPiece(id,"w",type,96),i*96,96);
+    });
+    const [listen,equip]=card.querySelectorAll("button");
+    listen.onclick=()=>playSound(t=>worldSound(id,t,950,false));
+    equip.onclick=()=>skinEquip("set",id);
+    sets.append(card);
+  }
 }
 function renderSkins(){
   const body = $("skBody"); if(!body) return;
   clearTimeout(skinTimer);
   if(!skinView){
-    $("skTitle").textContent = "🎨 Skin"; $("skSub").textContent = "Chọn mục bạn muốn tuỳ chỉnh."; $("skBack").textContent = "← Sảnh chính";
+    $("skTitle").textContent = "🎨 Skin"; $("skSub").textContent = "Phối bàn và quân riêng hoặc chọn cả bộ bên dưới."; $("skBack").textContent = "← Sảnh chính";
     body.innerHTML = `<div class="sk-cats">
       <button type="button" class="sk-cat" data-cat="board">${skinBoardPreview(boardSkin)}<b>Skin bàn cờ</b><small>Đang trang bị: ${BOARD_SKINS[boardSkin].name}</small></button>
       <button type="button" class="sk-cat" data-cat="piece">${skinPiecePreview(pieceSkin)}<b>Skin quân cờ</b><small>Đang trang bị: ${PIECE_SKINS[pieceSkin].name}</small></button></div>`;
+    showCollections(body);
     body.querySelectorAll(".sk-cat").forEach(b => b.onclick = () => { skinView = b.dataset.cat; renderSkins(); });
   }else{
     const kind = skinView, table = kind === "board" ? BOARD_SKINS : PIECE_SKINS, cur = kind === "board" ? boardSkin : pieceSkin;
@@ -1919,7 +2284,12 @@ function renderSkins(){
     body.querySelectorAll(".sk-eq").forEach(b => b.onclick = () => skinEquip(kind, b.dataset.id));
   }
   // bộ quân SVG tải trễ → vẽ lại bản xem trước khi đã tải xong
-  skinTimer = setTimeout(() => { const s = document.getElementById("skins"); if(s && s.classList.contains("active")) renderSkins(); }, 1200);
+  if(skinView==="piece" || (!skinView && pieceSkin==="default")){
+    skinTimer=setTimeout(()=>{
+      const preview=body.querySelector('[data-cat="piece"] .sk-pc, .sk-item .sk-pc');
+      if(preview)preview.outerHTML=skinPiecePreview("default");
+    },1200);
+  }
 }
 $("skBack").onclick = () => { if(skinView){ skinView = null; renderSkins(); } else tab("home"); };
 if(pieceSkin === "future") futLoad();
@@ -2026,13 +2396,14 @@ function startMoveAnimation(move) {
   playSound(moveSound(move,duration/1000));
   if(move.promotion) promotionCrest(move,duration);
   if(!duration) return;
-  animating={from,to,piece:{color,type:piece},future,start:performance.now(),duration,fen:game.fen()};
+  animating={from,to,piece:{color,type:piece},future,theme:activeWorld(),capture:!!move.captured,start:performance.now(),duration,fen:game.fen()};
   animationFrame = requestAnimationFrame(animateFrame);
 }
 function animateFrame(now) {
   if (!animating) { animationFrame = 0; return; }
   drawBoardCanvas();
   if (!animating || now - animating.start >= animating.duration) {
+    if(animating?.theme)worldBurst(animating.theme,animating.to,animating.capture);
     animating = null;
     animationFrame = 0;
     drawBoardCanvas();
@@ -2986,6 +3357,11 @@ function drawBoardCanvas() {
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if(worlds[boardSkin]){
+    if(!worldBackdrop || worldBackdrop.id!==boardSkin || worldBackdrop.image.width!==canvas.width)
+      worldBackdrop={id:boardSkin,image:landscape(boardSkin,canvas.width)};
+    ctx.drawImage(worldBackdrop.image,0,0);
+  }
   // Đường phân ô rộng một pixel vật lý, không làm mờ nền kim loại.
   if(boardSkin==="future"){
     ctx.fillStyle="rgba(22,47,79,.56)";
@@ -3014,7 +3390,7 @@ function drawBoardCanvas() {
       const isDark = (r + f) % 2 === 1;
 
       const _bs = curBoardColors();
-      if(!_bs.frame){ ctx.fillStyle = isDark ? _bs.dark : _bs.light; ctx.fillRect(x, y, sqSize, sqSize); }
+      if(!_bs.frame && !worlds[boardSkin]){ ctx.fillStyle = isDark ? _bs.dark : _bs.light; ctx.fillRect(x, y, sqSize, sqSize); }
 
       if (lastMove && (lastMove.from === sq || lastMove.to === sq)) {
         const isTo = lastMove.to === sq;
@@ -3027,7 +3403,7 @@ function drawBoardCanvas() {
       }
 
       if (selected === sq) {
-        ctx.strokeStyle = "#e7c66b";
+        ctx.strokeStyle = worlds[boardSkin] ? (isDark?_bs.gold:_bs.rim) : "#e7c66b";
         ctx.lineWidth = Math.max(3, sqSize * 0.08);
         ctx.strokeRect(x + ctx.lineWidth/2, y + ctx.lineWidth/2, sqSize - ctx.lineWidth, sqSize - ctx.lineWidth);
       }
@@ -3098,7 +3474,23 @@ function drawBoardCanvas() {
       if (resignedColor && !reviewMode && piece && piece.type === "k" && piece.color === resignedColor && !(animating && (animating.from === sq || animating.to === sq))) drawResignFlag(ctx, x, y, sqSize);
       if (legalTo.has(sq)) {
         ctx.save();
-        if (piece) {
+        if(worlds[boardSkin]){
+          const accent=isDark?_bs.gold:_bs.ink;
+          ctx.lineWidth=sqSize*.058;
+          ctx.strokeStyle=accent;
+          if(piece){
+            for(let i=0;i<4;i++){
+              ctx.beginPath();
+              ctx.arc(x+sqSize/2,y+sqSize/2,sqSize*.44,i*Math.PI/2+.21,i*Math.PI/2+1.36);
+              ctx.stroke();
+            }
+          }else{
+            ctx.beginPath();
+            ctx.arc(x+sqSize/2,y+sqSize/2,sqSize*.15,0,2*Math.PI);
+            ctx.fillStyle=accent;ctx.fill();
+            drawMotif(ctx,boardSkin,x+sqSize/2,y+sqSize*.51,sqSize*.009,0,isDark?_bs.ink:_bs.gold);
+          }
+        }else if (piece) {
           ctx.strokeStyle = _bs.dot || "rgba(33, 77, 54, 0.72)";
           ctx.lineWidth = Math.max(3, sqSize * 0.08);
           ctx.beginPath();
@@ -3126,7 +3518,9 @@ function drawBoardCanvas() {
     const x = (p1.col + .5 + (p2.col-p1.col)*t)*size-size/2;
     const y = (p1.row + .5 + (p2.row-p1.row)*t)*size-size/2;
     const lift=a.future ? Math.sin(Math.PI*t) : 0;
-    if(a.future){
+    if(a.theme){
+      paintTrail(worlds[pieceSkin]?pieceSkin:a.theme,a,t,p1,p2,size);
+    }else if(a.future){
       ctx.save();
       ctx.strokeStyle=a.piece.color==="w" ? "#47faff" : "#64baff";
       ctx.lineCap="round";
@@ -3814,6 +4208,7 @@ async function squareClick(sq){
     }
   }
   selected = p && p.color===(isLocal ? game.turn() : human) ? sq : null;
+  if(selected)worldBurst(activeWorld(),sq);
   render();
 }
 
