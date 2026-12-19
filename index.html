@@ -1523,6 +1523,58 @@ function isAdminUser(u = user) {
   return ADMIN_EMAILS.some(a => a.toLowerCase() === em);
 }
 
+// Bảo vệ thao tác trên thiết bị. Không suy đoán gian lận từ độ chính xác hay tốc độ chơi.
+let fairPlayTimer;
+function fairPlayNotice(syncError=false){
+  if(!syncError && isAdminUser())return;
+  let notice=document.getElementById("fairPlayNotice");
+  if(!notice){
+    notice=document.createElement("div");
+    notice.id="fairPlayNotice";
+    notice.setAttribute("role","alert");
+    notice.style.cssText="position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;width:max-content;max-width:90vw;box-sizing:border-box;padding:14px 20px;border-radius:14px;border:1px solid #ff967f;background:#34141bf7;color:#fff0e3;font:700 16px/1.4 system-ui;text-align:center;box-shadow:0 8px 24px #0007;pointer-events:none";
+  }
+  (document.fullscreenElement || document.body).append(notice);
+  notice.textContent=syncError ? "Dữ liệu phòng không hợp lệ. Đã giữ nguyên bàn cờ." : "chỉ mấy thằng ngu mới cheat";
+  clearTimeout(fairPlayTimer);
+  fairPlayTimer=setTimeout(()=>notice.remove(),3800);
+}
+function allowAdminAction(){
+  if(isAdminUser())return true;
+  fairPlayNotice();
+  return false;
+}
+function undoAllowed(length){
+  return length>(game._adm ? game._adm.pre.length : 0) && !isOnlineGame && !reviewMode &&
+    (isAdminUser() || mode==="easy" || (isLocal && !matchRecorded));
+}
+// Dựng lại lịch sử trên bàn tạm trước khi thay đổi bàn đang chơi.
+function verifiedRoomGame(data,previous){
+  try{
+    const adm=data.adm, pgn=data.pgn ?? "";
+    if(typeof pgn!=="string" || typeof data.fen!=="string")return null;
+    if(adm && (!adm.id || typeof adm.fen!=="string" ||
+      [adm.pre,adm.preV,adm.caps,adm.cuts].some(v=>v!=null && !Array.isArray(v))))return null;
+    if(previous?.adm && !adm)return null;
+    if(previous && previous.adm?.id===adm?.id){
+      if(previous.adm?.fen!==adm?.fen)return null;
+      if(previous.pgn &&
+        pgn!==previous.pgn && !pgn.startsWith(previous.pgn+" ") && !pgn.startsWith(previous.pgn+"\n"))return null;
+    }
+    const probe=new Chess();
+    if(adm && !probe.load(adm.fen))return null;
+    if(pgn!==probe.pgn()){
+      if(!adm && pgn.includes("["))return null;
+      if(!probe.load_pgn(pgn) || probe.pgn()!==pgn)return null;
+      if(adm && probe.header().FEN!==adm.fen)return null;
+    }
+    const count=probe.history().length+(adm?.pre?.length || 0);
+    if(probe.fen()!==data.fen || probe.turn()!==data.turn ||
+       (data.movesCount!=null && data.movesCount!==count))return null;
+    return probe;
+  }catch(e){return null;}
+}
+
 try {
   if(firebaseConfig.apiKey !== "YOUR_API_KEY"){
     const app = initializeApp(firebaseConfig);
@@ -1615,7 +1667,8 @@ async function tryRestoreOnlineRoom(aborted){ // trả về "ok" | "gone" (phòn
     if(!snap.exists()) return "gone";
     const val = snap.val();
     if((val.host !== user.uid && val.guest !== user.uid) || val.status !== "playing") return "gone";
-    if(val.pgn){ const t = new Chess(); if(!t.load_pgn(val.pgn)) return "gone"; if(!val.adm && t.game_over()) return "gone"; }
+    const restored=verifiedRoomGame(val,null);
+    if(!restored || (!val.adm && restored.game_over()))return "gone";
     roomId = k.id;
     game = new Chess(); positionHistory = new Map(); checkCustomRepetition();
     clockSeconds = typeof val.clockSeconds === "number" ? val.clockSeconds : 600;
@@ -3884,7 +3937,7 @@ function render(){
   $("topName").classList.toggle("thinking", !over && game.turn() === topSide);
   $("bottomName").classList.toggle("thinking", !over && game.turn() === bs);
   $("reviewBtn").hidden = !((game.game_over() || matchRecorded) && !reviewMode && hist.length > 0); // matchRecorded: ván kết thúc do lặp thế/hết giờ/đầu hàng (chess.js không tính là game_over)
-  const canUndo = hist.length > (game._adm ? game._adm.pre.length : 0) && !isOnlineGame && !reviewMode && (isAdminUser() || mode === "easy" || (isLocal && !matchRecorded));
+  const canUndo = undoAllowed(hist.length);
   $("undoBtn").disabled = !canUndo;
   if(mlChanged || _capSide !== bs){ _capSide = bs; renderCaptured(); }
   liveUI();
@@ -4055,7 +4108,7 @@ function liveUI(){
   box.innerHTML = html;
 }
 $("liveToggle").onclick = () => {
-  if(!isAdminUser()) return;
+  if(!allowAdminAction()) return;
   live.on = !live.on;
   try{ localStorage.setItem("liveRate", live.on ? "1" : "0"); }catch(e){}
   if(live.on){ live.sig = null; live.queue = []; }
@@ -4168,7 +4221,7 @@ function adminDeletePiece(sq, setupRemoval=false){
   });
 }
 $("adminDeleteBtn").onclick = () => {
-  if(!isAdminUser()) return;
+  if(!allowAdminAction()) return;
   adminDeleteMode = !adminDeleteMode; if(adminDeleteMode) adminChangeMode = false; selected = null; hintArrow = null;
   render();
 };
@@ -4275,7 +4328,7 @@ function adminChangePiece(sq){
   });
 }
 $("adminChangeBtn").onclick = () => {
-  if(!isAdminUser()) return;
+  if(!allowAdminAction()) return;
   adminChangeMode = !adminChangeMode; if(adminChangeMode) adminDeleteMode = false;
   selected = null; hintArrow = null;
   render();
@@ -4327,7 +4380,20 @@ async function squareClick(sq){
         if(!promotion || game!==owner || game.fen()!==fen || selected!==target.from ||
            reviewMode || matchRecorded || engineBusy) return;
       }
-      const moveRes = game.move({from:selected, to:sq, promotion});
+      const action={from:selected,to:sq,promotion};
+      let expected=null;
+      if(isOnlineGame && !isAdminUser()){
+        if(!onlineRoomData || onlineRoomData.fen!==game.fen() || onlineRoomData.pgn!==game.pgn()){
+          fairPlayNotice(true);return;
+        }
+        expected=new Chess(onlineRoomData.fen);
+        if(expected.turn()!==human || !expected.move(action)){fairPlayNotice();return;}
+      }
+      const moveRes=game.move(action);
+      if(!moveRes || (expected && expected.fen()!==game.fen())){
+        if(moveRes)game.undo();
+        selected=null;drawCache=null;render();fairPlayNotice();return;
+      }
       if (checkCustomRepetition()) {
         setTimeout(() => checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"), 50);
         return;
@@ -5105,7 +5171,12 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
 }
 
 $("undoBtn").onclick=()=>{
-  if(engineBusy || isOnlineGame) return;
+  if(engineBusy || reviewMode)return;
+  const length=game.history().length;
+  if(!undoAllowed(length)){
+    if(length && !matchRecorded && !isAdminUser())fairPlayNotice();
+    return;
+  }
   stopPonder();
   game.undo();
   if(!isLocal && game.turn()!==human) game.undo();
@@ -5190,7 +5261,7 @@ $("autoFlipBtn").onclick = () => {
   render();
 };
 $("forceBotBtn").onclick = async () => {
-  if(!isAdminUser()) return;
+  if(!allowAdminAction()) return;
   if(isOnlineGame || game.game_over() || matchRecorded || reviewMode || !game.history().length) return;
   if(!confirm("Ép bot đầu hàng? Bạn sẽ được tính THẮNG và cộng Elo như thắng thật.")) return;
   stopBotThinking();
@@ -5201,7 +5272,7 @@ $("forceBotBtn").onclick = async () => {
 
 // CHỈ ADMIN MỚI GỌI ĐƯỢC ĐÁNH GIÁ
 $("evalBtn").onclick=()=>{
-  if(!isAdminUser()) return;
+  if(!allowAdminAction()) return;
   if(!engineReady || engineBusy || reviewMode) return;
   if(ponder.on || ponder.stopping){ stopPonder(() => $("evalBtn").onclick()); return; }
   if(game.game_over()) return;
@@ -5251,6 +5322,7 @@ function isSac(fenAfter, m){
 }
 
 function startReview(){
+  if(!matchRecorded && !game.game_over() && !isAdminUser()){fairPlayNotice();return;}
   if(reviewJob || reviewMode) return;
   if(ponder.on || ponder.stopping){ stopPonder(() => startReview()); return; }
   if(!engineReady || !engine || engineBusy){ alert("Engine chưa sẵn sàng, thử lại sau giây lát."); return; }
@@ -5677,6 +5749,8 @@ $("addFriendBtn").onclick=async()=>{
 function subscribeRoom(id, myColor) {
   if(roomUnsub) roomUnsub();
   let clockSynced = false;
+  onlineRoomData=null;
+  stopReviewJob(); reviewMode=false; reviewFull=null; $("reviewBar").hidden=true; document.body.classList.remove("reviewing");
   isOnlineGame = true; isLocal = false;
   matchRecorded = false; resignedColor = null; liveSfxSeen.clear(); hideEloResult();
   saveRoomKey(id, myColor);
@@ -5695,6 +5769,10 @@ function subscribeRoom(id, myColor) {
   roomUnsub = onValue(ref(db, `rooms/${id}`), snap => {
     if(!snap.exists()) return;
     const data = snap.val();
+    if(roomId!==id || !isOnlineGame)return;
+    const firstSnapshot=!onlineRoomData;
+    const checked=verifiedRoomGame(data,onlineRoomData);
+    if(!checked){fairPlayNotice(true);return;}
     onlineRoomData = data;
     if(!matchRecorded) saveRoomKey(id, myColor); // gia hạn thời hạn nhớ phòng
 
@@ -5727,23 +5805,20 @@ function subscribeRoom(id, myColor) {
     // Admin đã xoá quân trong phòng: dựng lại ván từ FEN sau khi xoá (kèm lịch sử cũ + quân đã ăn)
     const dAdm = data.adm && typeof data.adm.fen === "string"
       ? { id:data.adm.id, fen:data.adm.fen, pre:data.adm.pre || [], preV:data.adm.preV || [], caps:data.adm.caps || [], cuts:data.adm.cuts || [] } : null;
-    if(dAdm && (!game._adm || game._adm.id !== dAdm.id)){
-      game = patchAdminHistory(new Chess(), dAdm);
-      positionHistory = new Map(); selected = null; hintArrow = null; drawCache = null;
-      playSound("capture");
-    }
-    if(data.pgn) {
-      const prevLen = game.history().length;
-      if(!game.load_pgn(data.pgn) && dAdm) game.load(data.fen);
-      if(rejoinPending){ rejoinPending = false; try{ rebuildPositionHistory(); }catch(e){} }
-      if(dAdm) renderCaptured();
-      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human){ startMoveAnimation(lm); } }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
+    const changedAdmin=dAdm && game._adm?.id!==dAdm.id;
+    const prevLen=game.history().length;
+    if(firstSnapshot || (!reviewMode && (changedAdmin || game.fen()!==checked.fen() || rejoinPending))){
+      game=dAdm ? patchAdminHistory(checked,dAdm) : checked;
+      selected=null; hintArrow=null; drawCache=null;
+      if(changedAdmin){ positionHistory=new Map(); playSound("capture"); }
+      if(rejoinPending){ rejoinPending=false; try{ rebuildPositionHistory(); }catch(e){} }
+      if(dAdm)renderCaptured();
+      if(!dAdm && game.history().length===prevLen+1){
+        const lm=game.history({verbose:true}).at(-1);
+        if(lm && lm.color!==human)startMoveAnimation(lm);
+      }
       render();
-      if(game.game_over()) checkGameOver();
-    } else if(data.fen && data.fen !== game.fen()) {
-      game.load(data.fen);
-      render();
-      if(game.game_over()) checkGameOver();
+      if(game.game_over())checkGameOver();
     }
     const oppName = data.host === (user && user.uid) ? (data.guestName || (data.guest ? "Đối thủ Online" : "⏳ Đang chờ bạn bè vào...")) : (data.hostName || "Chủ phòng");
     $("topName").textContent = oppName;
