@@ -939,6 +939,49 @@ body .board-shell.sk-fut.fullscreen #boardCanvas{background:var(--fut-frame) cen
 .rover .chassis{animation:mechBob .36s ease-in-out infinite alternate}
 @keyframes mechStep{0%,100%{transform:translate(-4px,0)}25%{transform:translate(0,-8px)}50%{transform:translate(4px,0)}}
 @keyframes mechBob{to{transform:translateY(3px)}}
+.reefLife{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+body .board-shell.atlantis:not(.fullscreen){
+  background:#07394a url(atlantis/reef.webp) center/100% 100% no-repeat!important;
+  display:flow-root;border:0!important;padding:0!important;border-radius:5%!important;
+  box-shadow:0 0 0 1px #b19866,0 8px 28px #002634aa!important;
+}
+.atlantis:not(.fullscreen) .reefLife{display:block}
+body .board-shell.atlantis:not(.fullscreen) #boardCanvas{width:67.8%;margin:16.35% 16.1% 15.85%}
+body .board-shell.atlantis.fullscreen #boardCanvas{background:url(atlantis/reef.webp) 50% 50.9%/147.49% 145.4%}
+.reefLife svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px #001c2c99)}
+.reefLife .shoal,.reefLife .turtle,.reefLife .manta,.reefLife .medusa{position:absolute}
+.reefLife .shoal{left:1%;top:1%;width:20%;height:9%;animation:swimAcross 25s linear -3s infinite}
+.reefLife .turtle{left:2%;bottom:1%;width:15%;height:10%;animation:swimAcross 39s linear -12s infinite;--reach:530%}
+.reefLife .manta{top:13%;left:1%;width:10%;height:14%;animation:swimDeep 28s ease-in-out -6s infinite}
+.reefLife .medusa{top:13%;right:1%;width:8%;height:13%;animation:driftUp 16s ease-in-out -9s infinite alternate}
+.reefLife .medusa svg{animation:bell 2.1s ease-in-out infinite}
+.reefLife .flipper,.reefLife .tail{transform-box:fill-box;transform-origin:right center;animation:fin 1.6s ease-in-out infinite alternate}
+.reefLife .tail{animation:tailBeat .52s ease-in-out infinite alternate}
+.reefLife .wing{transform-box:fill-box;transform-origin:center;animation:wingBeat 2.4s ease-in-out infinite alternate}
+.reefLife .bubble{position:absolute;top:87%;left:6%;width:1.2%;aspect-ratio:1;border:1px solid #ccffffb0;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,transparent 35%);animation:reefRise 7s linear infinite}
+.reefLife .bubble:nth-last-child(2){left:93%;animation-delay:-2s}
+.reefLife .bubble:last-child{left:4%;animation-delay:-4s}
+@keyframes reefRise{0%,100%{opacity:0}15%,80%{opacity:.9}50%{transform:translate(130%,-3000%)}100%{transform:translate(-80%,-6200%)}}
+@keyframes swimAcross{
+  0%,100%{transform:translate(0,0) scaleX(1)}
+  24%{transform:translate(195%,13%) scaleX(1)}
+  48%{transform:translate(var(--reach,390%),0) scaleX(1)}
+  52%{transform:translate(var(--reach,390%),0) scaleX(-1)}
+  75%{transform:translate(210%,8%) scaleX(-1)}
+  96%{transform:translate(0,0) scaleX(-1)}
+}
+@keyframes swimDeep{
+  0%,100%{transform:translateY(0)}
+  46%{transform:translateY(422%)}
+  50%{transform:translateY(422%) rotate(180deg)}
+  96%{transform:translateY(0) rotate(180deg)}
+}
+@keyframes driftUp{to{transform:translate(-15%,455%)}}
+@keyframes bell{50%{transform:scale(.87,1.08) translateY(-6%)}}
+@keyframes fin{to{transform:rotate(32deg)}}
+@keyframes tailBeat{to{transform:scaleX(.68)}}
+@keyframes wingBeat{to{transform:scaleX(.68)}}
+@media(prefers-reduced-motion:reduce){.reefLife *{animation:none!important}.reefLife .bubble{display:none}}
 .framePatrol{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none}
 .sk-fut:not(.fullscreen) .framePatrol{display:block}
 .framePatrol svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #010a1d)}
@@ -1014,6 +1057,46 @@ body .board-shell.sk-fut.fullscreen #boardCanvas{background:var(--fut-frame) cen
         <div class="cap" id="topCap"></div>
         <div class="board-shell">
           <canvas id="boardCanvas" width="640" height="640" aria-label="Bàn cờ vua Canvas"></canvas>
+          <div class="reefLife" aria-hidden="true">
+            <div class="shoal"><svg viewBox="0 0 180 80">
+              <defs>
+                <linearGradient id="reefSun" x2="0" y2="1"><stop stop-color="#ffdf66"/><stop offset=".48" stop-color="#ff8114"/><stop offset="1" stop-color="#ec4920"/></linearGradient>
+                <linearGradient id="reefSea" x2=".3" y2="1"><stop stop-color="#bfffee"/><stop offset=".4" stop-color="#21b0be"/><stop offset="1" stop-color="#032550"/></linearGradient>
+                <g id="reefFish" fill="url(#reefSun)" stroke="#481f1c" stroke-width="2">
+                  <path class="tail" d="M24 21Q-6-8 3 22Q-3 51 24 29Z"/>
+                  <path d="M18 25Q39 1 53 4L57 9Q77 9 86 26Q69 47 42 41L37 46Z"/>
+                  <path fill="#fff9e8" d="M29 16L35 13Q32 26 37 36L31 33ZM60 9Q51 24 62 40L50 42Q39 25 49 9Z"/>
+                  <circle cx="73" cy="22" r="4" fill="#102038" stroke="#fff"/>
+                </g>
+              </defs>
+              <use href="#reefFish" transform="translate(78 12)"/>
+              <use href="#reefFish" transform="translate(13 4) scale(.62)"/>
+              <use href="#reefFish" transform="translate(29 44) scale(.7)"/>
+            </svg></div>
+            <div class="turtle"><svg viewBox="0 0 140 100">
+              <g fill="#69bba0" stroke="#103843" stroke-width="3">
+                <path class="flipper" d="M95 30Q85 -9 37 4L64 13L75 33Z"/>
+                <path class="flipper" d="M92 68Q91 99 37 94Q62 86 69 64Z"/>
+                <path d="M38 29L11 21L19 42L6 49L18 56L10 79L40 65Z"/>
+                <path d="M89 43Q127 20 134 49Q129 77 89 56Z"/>
+              </g>
+              <circle cx="121" cy="40" r="3"/><circle cx="121" cy="59" r="3"/>
+              <path d="M19 49Q28 17 73 17Q105 19 106 49Q105 80 73 82Q28 82 19 49Z" fill="#155950" stroke="#eed38a" stroke-width="4"/>
+              <path d="M38 49L52 30L79 32L92 49L79 66L52 68Z M52 30L47 21M79 32L86 21M38 49H20M92 49H105M52 68L47 77M79 66L86 77" fill="none" stroke="#d1bc71" stroke-width="3"/>
+              <path d="M46 49L58 36H74L85 49L74 62H58Z" fill="#7caf73"/>
+            </svg></div>
+            <div class="manta"><svg viewBox="0 0 100 140">
+              <path d="M50 90Q69 47 45 6" stroke="#a6effe" stroke-width="3" fill="none"/>
+              <path class="wing" d="M50 75Q25 76 1 50Q5 94 36 112L34 127L43 117H57L66 127L64 112Q95 94 99 50Q75 76 50 75Z" fill="url(#reefSea)" stroke="#a1eafa" stroke-width="2"/>
+              <path d="M50 69L38 106L50 115L62 106Z" fill="#0c496c"/><path d="M39 105H43M57 105H61" stroke="#fff" stroke-width="4"/>
+            </svg></div>
+            <div class="medusa"><svg viewBox="0 0 76 130">
+              <path d="M13 45Q35 67 18 85T25 120M34 48Q18 64 38 82T29 126M53 44Q70 66 52 78T61 113M43 51Q61 60 46 88T46 117" fill="none" stroke="#ffddf4" stroke-width="3" opacity=".85"/>
+              <path d="M4 43C4-6 72-6 72 43Q58 55 38 48Q18 55 4 43Z" fill="#ef9fceba" stroke="#fff6ea" stroke-width="3"/>
+              <path d="M13 34Q21 10 36 13M6 42Q38 29 70 42" fill="none" stroke="#fff2fd" stroke-width="4"/>
+            </svg></div>
+            <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
+          </div>
           <div class="framePatrol" aria-hidden="true">
             <svg class="hull" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -1807,6 +1890,7 @@ const PIECE_SKINS = {
 };
 // Các bộ sưu tập dùng chung mã để có thể phối bàn và quân độc lập.
 const worlds={
+  atlantis:{name:"Atlantis",army:"Triều đình biển sâu",desc:"San hô và cổ vật · chuông ngọc trai",style:"Ngà, hắc ngọc và đinh ba vàng",light:"#ede2c7",dark:"#114858",rim:"#06394a",gold:"#ffdb99",ink:"#092838",gem:"#15c2cc",spark:"#96ffff"},
   sakura:{name:"Vườn anh đào",army:"Võ sĩ hoa đào",desc:"Cánh hoa bay · tiếng đàn gảy",style:"Mái chùa, mũ giáp và sơn mài đỏ",light:"#ffe3da",dark:"#a35770",rim:"#56213c",gold:"#ffbfad",ink:"#44132b",gem:"#ff476e",spark:"#ff94b7"},
   magma:{name:"Miệng núi lửa",army:"Kỵ sĩ dung nham",desc:"Đá nứt, tàn lửa · trống trận",style:"Giáp gai đá đen và lõi lửa",light:"#edb589",dark:"#613734",rim:"#381b22",gold:"#ffad52",ink:"#291324",gem:"#ff5215",spark:"#ffbc38"},
   tide:{name:"Thủy cung",army:"Vệ binh san hô",desc:"Sóng lăn tăn · bọt nước vỡ",style:"Ngọc trai, vây cá và đinh ba",light:"#b7ede5",dark:"#237486",rim:"#063e5c",gold:"#71fff4",ink:"#062c46",gem:"#0ccdb8",spark:"#7cffff"},
@@ -1820,6 +1904,7 @@ for(const [id,w] of Object.entries(worlds)){
 const motifs={
   sakura:"M0 1C-14-5-7-15 0-10C7-15 14-5 0 1",
   magma:"M0-13L6 0L-2 11L-5 1Z",
+  atlantis:"M0-10A10 10 0 1 0 .01-10Z",
   tide:"M0-10A10 10 0 1 0 .01-10Z",
   nova:"M0-14L3-3L12 0L3 3L0 14L-3 3L-12 0L-3-3Z",
   nile:"M0-10L8 0L0 10L-8 0Z"
@@ -1828,7 +1913,7 @@ function drawMotif(g,id,x,y,scale,angle,paint){
   g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);
   g.fillStyle=g.strokeStyle=paint;
   const path=new Path2D(motifs[id]);
-  if(id==="tide"){
+  if(id==="atlantis" || id==="tide"){
     g.lineWidth=2.2;g.stroke(path);g.fillRect(-5,-6,4,3);
   }else g.fill(path);
   g.restore();
@@ -1953,7 +2038,49 @@ const crests={
     p:"M36 49L29 35L32 22L42 15H58L68 22L71 35L64 49Z"
   }
 };
+// Hai hàng ngà và hắc ngọc, theo thứ tự vua, hậu, xe, tượng, mã, tốt.
+const courtSheet=new Image(), reefImage=new Image();
+const courtCells={
+  k:[[25,5,215,494],[25,517,215,482],.96],
+  q:[[285,54,219,444],[285,551,219,447],.88],
+  r:[[526,147,238,351],[526,638,238,360],.80],
+  b:[[787,69,215,429],[787,566,215,432],.84],
+  n:[[1020,117,257,381],[1020,614,257,384],.81],
+  p:[[1300,225,210,273],[1300,720,210,278],.67]
+};
+function loadAtlantis(){
+  if(courtSheet.src)return;
+  courtSheet.onload=reefImage.onload=()=>{
+    drawBoardCanvas();
+    renderCaptured();
+    if($("skins").classList.contains("active"))renderSkins();
+  };
+  courtSheet.src="atlantis/court.webp";
+  reefImage.src="atlantis/reef.webp";
+}
+function courtSprite(color,type,size){
+  loadAtlantis();
+  if(!courtSheet.naturalWidth)return pieceSpriteFallback(color,type,size);
+  const key="atlantis-"+color+type+size;
+  if(spriteCache[key])return spriteCache[key];
+  const cell=courtCells[type], [sx,sy,sw,sh]=cell[color==="w"?0:1];
+  const art=document.createElement("canvas");art.width=art.height=size;
+  const g=art.getContext("2d"), h=size*cell[2], w=Math.min(size*.89,h*sw/sh*1.19);
+  const x=(size-w)/2,y=size*.97-h;
+  g.imageSmoothingQuality="high";
+  const stamp=(dx,dy)=>g.drawImage(courtSheet,sx,sy,sw,sh,x+dx,y+dy,w,h);
+  const edge=Math.max(.65,size*.014);
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])stamp(a*edge,b*edge);
+  g.globalCompositeOperation="source-in";
+  g.fillStyle=color==="w"?"#392212de":"#ffdf9fda";
+  g.fillRect(0,0,size,size);
+  g.globalCompositeOperation="source-over";
+  stamp(0,0);
+  sharpenCrystal(g,size);
+  return spriteCache[key]=art;
+}
 function artisanPiece(id,color,type,size){
+  if(id==="atlantis")return courtSprite(color,type,size);
   const key=[id,color,type,size].join("-");
   if(spriteCache[key])return spriteCache[key];
   const w=worlds[id], white=color==="w", pawn=type==="p";
@@ -2028,6 +2155,10 @@ function worldSound(id,t,pitch,capture){
   const power=capture?1.1:1, f=pitch/950;
   if(capture)sfxHit(t,490,.165,.065,{low:111});
   switch(id){
+    case "atlantis":
+      sfxHit(t,520*f,.22*power,.058,{low:139,n:.5});
+      sfxTone(t+.014,659*f,.095,.22);
+      sfxTone(t+.066,988*f,.052,.25);break;
     case "sakura":
       sfxHit(t,710*f,.2*power,.042,{low:165});
       sfxTone(t+.009,587*f,.119,.24);sfxTone(t+.017,1176*f,.043,.105);break;
@@ -2053,13 +2184,13 @@ function paintTrail(id,a,t,p1,p2,size){
   for(let i=1;i<=11;i++){
     const u=Math.max(0,t-i*.027), drift=Math.sin(i*5+t*6)*.23;
     const tx=p1.col+.5+(p2.col-p1.col)*u+drift;
-    const ty=p1.row+.58+(p2.row-p1.row)*u+(id==="magma"||id==="tide"?-i*.026:Math.cos(i*2)*.19);
+    const ty=p1.row+.58+(p2.row-p1.row)*u+(id==="magma"||id==="atlantis"||id==="tide"?-i*.026:Math.cos(i*2)*.19);
     ctx.globalAlpha=lift*(1-i/13);
     drawMotif(ctx,id,tx,ty,.004+i%3*.002,i+t*5,i%2?w.spark:w.gold);
   }
   ctx.globalAlpha=1;
   ctx.translate(x,Math.max(.5,y-lift*(a.piece.type==="n" ? .23:.095)));
-  const tilt={sakura:.095,magma:-.072,tide:.11,nova:0,nile:.045}[id];
+  const tilt={sakura:.095,magma:-.072,tide:.11,atlantis:.06,nova:0,nile:.045}[id];
   ctx.rotate(tilt*Math.sin(t*2*Math.PI));
   const zoom=(boardSkin==="future" ? .91:1)+lift*Math.min(1,2*y-1)*(id==="nova" ? .13:.055);
   ctx.scale(zoom,zoom);
@@ -2086,7 +2217,7 @@ function worldBurst(id,sq,capture=false){
     g.clearRect(0,0,240,240);
     g.globalAlpha=1-t*t;
     const radius=42+(capture?60:39)*(1-(1-t)**3);
-    if(id==="tide"||id==="nova"){
+    if(id==="atlantis"||id==="tide"||id==="nova"){
       g.strokeStyle=w.spark;g.lineWidth=3*(1-t);
       g.beginPath();g.arc(120,120,radius,0,Math.PI*2);g.stroke();
     }
@@ -2109,10 +2240,11 @@ function applyBoardSkinCss(){
   else { r.setProperty("--sq-l", s.light); r.setProperty("--sq-d", s.dark); }
   const frame=document.querySelector(".board-shell");
   if(frame){
-    frame.classList.toggle("artBoard",!!worlds[boardSkin]);
+    frame.classList.toggle("atlantis",boardSkin==="atlantis");
+    frame.classList.toggle("artBoard",!!worlds[boardSkin] && boardSkin!=="atlantis");
     frame.style.setProperty("--trim",s.gold || "");
     frame.style.setProperty("--rim",s.rim || "");
-    frame.style.setProperty("--inlay",worlds[boardSkin]?inlay(boardSkin):"none");
+    frame.style.setProperty("--inlay",worlds[boardSkin] && boardSkin!=="atlantis"?inlay(boardSkin):"none");
   }
   const sh = document.querySelector(".board-shell"); if(sh) sh.classList.toggle("sk-fut", !!s.frame);
 }
@@ -2211,6 +2343,7 @@ function skinPieceSprite(skin, color, type, size){
 const skinSpriteAny = (skin, color, type, size) => skinPieceSprite(skin, color, type, size) || skinBaseSprite(color, type, size);
 
 function skinBoardPreview(id){
+  if(id==="atlantis")return '<img alt="Atlantis" class="sk-bd" src="atlantis/reef.webp">';
   if(worlds[id])return '<img alt="" class="sk-bd" src="'+landscape(id,176,4).toDataURL()+'">';
   const s = BOARD_SKINS[id]; if(s.frame) return '<div class="sk-bd fut"></div>'; let h = '<div class="sk-bd">';
   for(let r = 0; r < 4; r++) for(let c = 0; c < 4; c++) h += `<i style="background:${(r + c) % 2 ? s.dark : s.light}"></i>`;
@@ -2238,6 +2371,7 @@ function skinEquip(kind, id){
     if(part==="board"){boardSkin=id;applyBoardSkinCss()}else pieceSkin=id;
     try{localStorage.setItem(SKIN_LS[part],id)}catch(e){}
   }
+  if(id==="atlantis")loadAtlantis();
   if(worlds[id])playSound(t=>worldSound(id,t,950,false));
   try{ render(); renderCaptured(); }catch(e){}
   renderSkins();
@@ -2255,7 +2389,9 @@ function showCollections(body){
       <div class="sk-actions"><button type="button">Nghe thử</button>
       <button type="button" ${on?"disabled":""}>${on?"✓ Đang dùng":"Dùng cả bộ"}</button></div>`;
     const g=card.querySelector("canvas").getContext("2d");
-    g.drawImage(landscape(id,576,6),0,0);
+    if(id==="atlantis" && reefImage.naturalWidth)
+      g.drawImage(reefImage,202,199,638,216,0,0,576,192);
+    else g.drawImage(landscape(id,576,6),0,0);
     [..."rnbqkp"].forEach((type,i)=>{
       g.drawImage(artisanPiece(id,"b",type,96),i*96,0);
       g.drawImage(artisanPiece(id,"w",type,96),i*96,96);
@@ -2296,6 +2432,7 @@ function renderSkins(){
   }
 }
 $("skBack").onclick = () => { if(skinView){ skinView = null; renderSkins(); } else tab("home"); };
+if(boardSkin==="atlantis" || pieceSkin==="atlantis")loadAtlantis();
 if(pieceSkin === "future") futLoad();
 
 // === SMOOTH MOVE ANIMATION ===
@@ -3361,7 +3498,7 @@ function drawBoardCanvas() {
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if(worlds[boardSkin]){
+  if(worlds[boardSkin] && !(boardSkin==="atlantis" && reefImage.naturalWidth)){
     if(!worldBackdrop || worldBackdrop.id!==boardSkin || worldBackdrop.image.width!==canvas.width)
       worldBackdrop={id:boardSkin,image:landscape(boardSkin,canvas.width)};
     ctx.drawImage(worldBackdrop.image,0,0);
