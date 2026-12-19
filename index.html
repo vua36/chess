@@ -2548,6 +2548,9 @@ fluxLayer.setAttribute("aria-hidden","true");
 $("boardCanvas").after(fluxLayer);
 const orbits=new Map();
 function syncFields(board){
+  // Magnetic orbit effects disabled for Future board skin.
+  if(orbits.size){fluxLayer.replaceChildren();orbits.clear();}
+  return;
   if(boardSkin!=="future"){
     if(orbits.size){fluxLayer.replaceChildren();orbits.clear();}
     return;
@@ -3718,7 +3721,7 @@ function drawBoardCanvas() {
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
         const future=boardSkin==="future";
-        if(future) neonBase(x,y,sqSize,piece.color,selected===sq ? 1 : 0);
+        // Removed magnetic field beneath pieces in Future board skin.
         const pad=future ? sqSize*(selected===sq ? .085 : .064) : 0;
         // Vẽ 1:1 trên pixel nguyên để tránh nội suy lần hai trên màn hình Retina.
         const px=Math.round(sqSize-2*pad);
@@ -3813,7 +3816,7 @@ function drawBoardCanvas() {
         ctx.stroke();
       }
       ctx.restore();
-      neonBase(x,y,size,a.piece.color,lift);
+      // No magnetic base during piece movement.
       const pad=(.064-.026*lift)*size;
       ctx.save();
       ctx.translate(x+pad,Math.max(0,y-lift*size*.105));
