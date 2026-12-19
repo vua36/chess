@@ -1461,16 +1461,27 @@ const SFX = {
 function moveDuration(){
   return reducedMotion.matches ? 0 : boardSkin==="future" ? 340 : ANIM_DURATION;
 }
-function sfxGlide(t,d,f){
-  const osc=audioCtx.createOscillator(), env=audioCtx.createGain();
-  osc.frequency.setValueAtTime(f,t);
-  osc.frequency.exponentialRampToValueAtTime(f*2.4,t+d*.72);
-  osc.frequency.exponentialRampToValueAtTime(f*1.5,t+d);
-  env.gain.setValueAtTime(0,t);
-  env.gain.linearRampToValueAtTime(.044,t+d*.48);
-  env.gain.linearRampToValueAtTime(0,t+d);
-  osc.connect(env); env.connect(sfxMaster);
-  osc.start(t); osc.stop(t+d);
+// Xung kim loại ngắn, tần số cố định. Không kéo tiếng theo đường đi.
+function magneticClick(t,hz,level){
+  const c=audioCtx, carrier=c.createOscillator(), mod=c.createOscillator();
+  const depth=c.createGain(), amp=c.createGain();
+  carrier.frequency.value=hz;
+  mod.frequency.value=hz*2.71;
+  depth.gain.setValueAtTime(hz*3,t);
+  depth.gain.exponentialRampToValueAtTime(1,t+.018);
+  mod.connect(depth); depth.connect(carrier.frequency);
+  amp.gain.setValueAtTime(0,t);
+  amp.gain.linearRampToValueAtTime(level,t+.001);
+  amp.gain.exponentialRampToValueAtTime(.0001,t+.047);
+  carrier.connect(amp); amp.connect(sfxMaster);
+  for(const node of [mod,carrier]){ node.start(t); node.stop(t+.05); }
+}
+function futureImpact(t,pitch,capture){
+  const body=pitch*.41;
+  if(capture) magneticClick(t,body*2.4,.18);
+  sfxHit(t,body,capture ? .4 : .32,.052,{low:capture ? 116 : 152,lg:.63,n:1.1,nf:4.8});
+  magneticClick(t+.006,pitch*1.34,.14);
+  magneticClick(t+.032,pitch*(capture ? .81 : 1.79),.075);
 }
 const promotionNotes={
   q:[523.25,659.25,784,1046.5],
@@ -1486,22 +1497,23 @@ function moveSound(mv, duration){
   const notes=promotionNotes[mv.promotion];
   return t=>{
     const land=t+duration;
-    if(duration){
-      sfxHit(t,pitch*1.18,.13,.037,{n:.68});
-      if(future) sfxGlide(t,duration,pitch*.28);
+    if(future){
+      if(duration) magneticClick(t,pitch*1.55,.085);
+      futureImpact(land,pitch,capture);
+      if(castle) futureImpact(land+.104,750,false);
+    } else {
+      if(duration) sfxHit(t,pitch*1.18,.13,.037,{n:.68});
+      if(capture) sfxHit(Math.max(t,land-.048),1380,.31,.059,{n:1.35,low:115});
+      const f=pitch*(.985+.03*Math.random());
+      sfxHit(land,f,capture ? .39:.3,.073,{low:capture?105:f*.17,n:.88});
+      if(castle) sfxHit(land+.098,755,.33,.075,{low:124});
     }
-    if(capture) sfxHit(Math.max(t,land-.048),1380,.31,.059,{n:1.35,low:115});
-    const f=pitch*(.985+.03*Math.random());
-    sfxHit(land,f,capture ? .39:.3,.073,{low:capture?105:f*.17,n:future ? .45:.88});
-    if(castle) sfxHit(land+.098,755,.33,.075,{low:124});
     if(notes){
       notes.forEach((hz,i)=>{
         const at=land+i*.084;
         sfxTone(at,hz,.116,.51);
         sfxTone(at+.018,hz*2.007,.032,.36);
       });
-    } else if(future){
-      sfxTone(land,pitch*.56,.078,.215);
     }
     if(mv.san?.includes("+")){
       const cue=land+(notes ? .37:castle ? .15:.055);
