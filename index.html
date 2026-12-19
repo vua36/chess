@@ -896,6 +896,15 @@ body:has(#home.active) main{padding-top:0!important}
 .sk-bd.fut{background:var(--fut-frame) center/cover no-repeat;border-color:#2a5a7a}
 body .board-shell.sk-fut:not(.fullscreen){background:var(--fut-frame) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:flow-root}
 body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
+body .board-shell.sk-fut:not(.fullscreen){clip-path:polygon(7% 0,93% 0,100% 7%,100% 93%,93% 100%,7% 100%,0 93%,0 7%)}
+body .board-shell.sk-fut.fullscreen{background:radial-gradient(ellipse,#21486b,#0e1d35)!important}
+body .board-shell.sk-fut.fullscreen #boardCanvas{background:var(--fut-frame) center/126.263% 126.263% no-repeat}
+.framePatrol svg.hull{position:absolute;inset:0;filter:none}
+.rover .strideA,.rover .strideB{animation:mechStep .72s ease-in-out infinite}
+.rover .strideB{animation-delay:-.36s}
+.rover .chassis{animation:mechBob .36s ease-in-out infinite alternate}
+@keyframes mechStep{0%,100%{transform:translate(-4px,0)}25%{transform:translate(0,-8px)}50%{transform:translate(4px,0)}}
+@keyframes mechBob{to{transform:translateY(3px)}}
 .framePatrol{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none}
 .sk-fut:not(.fullscreen) .framePatrol{display:block}
 .framePatrol svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #010a1d)}
@@ -910,12 +919,12 @@ body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
 @keyframes hoverJet{to{transform:translateY(6%) rotate(3deg)}}
 .scout .fan{transform-box:fill-box;transform-origin:center;animation:fanSpin 1s linear infinite}
 @keyframes fanSpin{to{transform:rotate(360deg)}}
-.framePatrol .rover{position:absolute;bottom:.6%;left:8%;width:10%;height:9%;animation:roverRoute 23s linear -6s infinite}
+.framePatrol .rover{position:absolute;bottom:.7%;left:7%;width:16%;height:8.9%;animation:roverRoute 23s linear -6s infinite}
 @keyframes roverRoute{
   0%,100%{transform:translateX(0)}
-  20%,25%{transform:translateX(320%)}
-  45%,51%{transform:translateX(740%)}
-  71%,78%{transform:translateX(420%)}
+  20%,25%{transform:translateX(180%)}
+  45%,51%{transform:translateX(437%)}
+  71%,78%{transform:translateX(257%)}
 }
 .rover .visor{animation:survey 3s ease-in-out infinite alternate}
 @keyframes survey{0%,12%{transform:translateX(-7px)}88%,100%{transform:translateX(7px)}}
@@ -972,6 +981,26 @@ body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
         <div class="board-shell">
           <canvas id="boardCanvas" width="640" height="640" aria-label="Bàn cờ vua Canvas"></canvas>
           <div class="framePatrol" aria-hidden="true">
+            <svg class="hull" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hullPlate" x2="0" y2="1">
+                  <stop stop-color="#b2dcf6"/><stop offset=".22" stop-color="#33597d"/>
+                  <stop offset=".65" stop-color="#112e50"/><stop offset="1" stop-color="#577997"/>
+                </linearGradient>
+                <g id="railSide">
+                  <path d="M65 0H935L915 17H85Z" fill="url(#hullPlate)"/>
+                  <path d="M94 10H345L358 22H430M570 22H642L655 10H906" fill="none" stroke="#61e8ff" stroke-width="3"/>
+                  <path d="M164 19H280M720 19H836" stroke="#b7faff" stroke-width="6" stroke-dasharray="12 5"/>
+                  <path d="M0 69L69 0H113L80 33L62 36L36 62L33 80L0 113Z" fill="url(#hullPlate)" stroke="#6ca2c4" stroke-width="2"/>
+                  <path d="M9 85L85 9" stroke="#132c49" stroke-width="13"/>
+                  <path d="M13 81L81 13" stroke="#42f4ff" stroke-width="5" stroke-dasharray="24 6"/>
+                  <path d="M462 11H538L517 32H483Z" fill="#142f50" stroke="#73ceff" stroke-width="2"/>
+                  <path d="M482 18H518L509 26H491Z" fill="#85faff"/>
+                </g>
+              </defs>
+              <use href="#railSide"/><use href="#railSide" transform="rotate(90 500 500)"/>
+              <use href="#railSide" transform="rotate(180 500 500)"/><use href="#railSide" transform="rotate(270 500 500)"/>
+            </svg>
             <div class="scout">
               <svg viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -999,19 +1028,36 @@ body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
               </svg>
             </div>
             <div class="rover">
-              <svg viewBox="0 0 84 78" xmlns="http://www.w3.org/2000/svg">
-                <g stroke="#06152a" stroke-width="3" fill="url(#patrolMetal)">
-                  <path d="M42 19V5"/><circle cx="42" cy="6" r="5" fill="#ffb73e"/>
-                  <rect x="15" y="38" width="54" height="31" rx="9"/>
-                  <rect x="5" y="44" width="15" height="28" rx="6"/>
-                  <rect x="64" y="44" width="15" height="28" rx="6"/>
-                  <rect x="10" y="13" width="64" height="36" rx="13"/>
-                  <rect x="17" y="21" width="50" height="21" rx="9" fill="#061935"/>
-                  <rect x="16" y="63" width="52" height="12" rx="6" fill="#24344b"/>
+              <svg viewBox="0 0 152 84" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="mechArmor" x2=".25" y2="1">
+                    <stop stop-color="white"/><stop offset=".33" stop-color="#aac9dc"/>
+                    <stop offset=".36" stop-color="#5379a1"/><stop offset=".8" stop-color="#173250"/>
+                    <stop offset="1" stop-color="#88bcda"/>
+                  </linearGradient>
+                  <g id="mechLeg" stroke="#06162e" stroke-linejoin="round" stroke-width="3">
+                    <path d="M62 43L32 31L17 42L8 76H24L33 56L49 61Z" fill="url(#mechArmor)"/>
+                    <path d="M10 68H26L21 78H4Z" fill="#53748e"/>
+                    <path d="M22 47L17 61" stroke="#5ffaff" stroke-width="4"/>
+                    <circle cx="34" cy="45" r="8" fill="#193957"/><circle cx="34" cy="45" r="4" fill="#ffae40" stroke="none"/>
+                  </g>
+                  <g id="shoulder">
+                    <path d="M57 17L29 9L9 30L32 28L48 43L60 36Z" fill="url(#mechArmor)" stroke="#051529" stroke-width="3"/>
+                    <path d="M24 22L32 14L47 19" fill="none" stroke="#ecffff" stroke-width="3"/>
+                    <path d="M36 26L50 31" stroke="#1cffff" stroke-width="4"/>
+                  </g>
+                </defs>
+                <g class="strideA"><use href="#mechLeg"/><use href="#mechLeg" transform="translate(131 14) scale(-.69 .85)"/></g>
+                <g class="strideB"><use href="#mechLeg" transform="translate(152 0) scale(-1 1)"/><use href="#mechLeg" transform="translate(21 14) scale(.69 .85)"/></g>
+                <g class="chassis">
+                  <use href="#shoulder"/><use href="#shoulder" transform="translate(152 0) scale(-1 1)"/>
+                  <path d="M42 24L55 5H97L110 24L99 52L83 64H69L53 52Z" fill="url(#mechArmor)" stroke="#05172e" stroke-width="4"/>
+                  <path d="M56 9L76 23L96 9L89 6H63Z" fill="#f4fdff"/>
+                  <path d="M46 23L76 29L106 23L95 42L76 47L57 42Z" fill="#041327"/>
+                  <path d="M52 29L76 34L100 29L91 37L76 41L61 37Z" fill="#00deff"/>
+                  <path class="visor" d="M69 35H83L76 41Z" fill="white"/>
+                  <path d="M63 48L76 53L89 48L81 59H71Z" fill="#0c223b"/>
                 </g>
-                <g class="visor" fill="#64ffff"><rect x="28" y="25" width="8" height="12" rx="4"/><rect x="48" y="25" width="8" height="12" rx="4"/></g>
-                <path stroke="#ffd377" stroke-width="4" d="M32 55H52"/>
-                <path stroke="#a5daff" stroke-width="5" stroke-dasharray="5 5" d="M20 69H65"/>
               </svg>
             </div>
             <i class="beacon"></i><i class="beacon"></i>
