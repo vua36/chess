@@ -2375,14 +2375,22 @@ function skinEquip(kind, id){
     try{localStorage.setItem(SKIN_LS[part],id)}catch(e){}
   }
   if(id==="atlantis")loadAtlantis();
-  if(worlds[id])playSound(t=>worldSound(id,t,950,false));
+  if(kind==="set" || worlds[id])previewCollectionSound(id);
   try{ render(); renderCaptured(); }catch(e){}
   renderSkins();
+}
+// Tương lai dùng khung và hiệu ứng riêng, chỉ ghép vào danh sách xem trước.
+const collections={
+  future:{...BOARD_SKINS.future,army:"Quân pha lê",desc:"Khung neon, drone tuần tra · âm thanh điện tử",rim:"#103355",gold:"#82eaff"},
+  ...worlds
+};
+function previewCollectionSound(id){
+  playSound(t=>id==="future"?futureImpact(t,950,false):worldSound(id,t,950,false));
 }
 function showCollections(body){
   body.insertAdjacentHTML("beforeend",'<h3>Bộ sưu tập</h3><div class="sk-sets"></div>');
   const sets=body.querySelector(".sk-sets");
-  for(const [id,w] of Object.entries(worlds)){
+  for(const [id,w] of Object.entries(collections)){
     const on=boardSkin===id && pieceSkin===id;
     const card=document.createElement("article");
     card.className="sk-collection";
@@ -2392,15 +2400,17 @@ function showCollections(body){
       <div class="sk-actions"><button type="button">Nghe thử</button>
       <button type="button" ${on?"disabled":""}>${on?"✓ Đang dùng":"Dùng cả bộ"}</button></div>`;
     const g=card.querySelector("canvas").getContext("2d");
-    if(id==="atlantis" && reefImage.naturalWidth)
+    if(id==="future")
+      g.canvas.style.background="var(--fut-frame) center / 168.35% 505.05% no-repeat";
+    else if(id==="atlantis" && reefImage.naturalWidth)
       g.drawImage(reefImage,202,199,638,216,0,0,576,192);
     else g.drawImage(landscape(id,576,6),0,0);
     [..."rnbqkp"].forEach((type,i)=>{
-      g.drawImage(artisanPiece(id,"b",type,96),i*96,0);
-      g.drawImage(artisanPiece(id,"w",type,96),i*96,96);
+      g.drawImage(skinSpriteAny(id,"b",type,96),i*96,0);
+      g.drawImage(skinSpriteAny(id,"w",type,96),i*96,96);
     });
     const [listen,equip]=card.querySelectorAll("button");
-    listen.onclick=()=>playSound(t=>worldSound(id,t,950,false));
+    listen.onclick=()=>previewCollectionSound(id);
     equip.onclick=()=>skinEquip("set",id);
     sets.append(card);
   }
