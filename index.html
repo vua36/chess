@@ -1790,10 +1790,11 @@ function renderAdminUsersUI() {
       </td>
       <td><strong class="gold">${u.elo ?? 1000}</strong></td>
       <td>${u.wins || 0} / ${u.draws || 0} / ${u.losses || 0} <span class="notice">(${u.games || 0} trận)</span></td>
-      <td><button class="ghost" data-filter-uid="${u.uid}" style="padding:6px 10px;font-size:12px">Xem lịch sử</button></td>
+      <td style="white-space:nowrap"><button class="ghost" data-filter-uid="${u.uid}" style="padding:6px 10px;font-size:12px">Xem lịch sử</button> <button class="danger" data-elo-uid="${u.uid}" style="padding:6px 10px;font-size:12px">✏️ Sửa Elo</button></td>
     </tr>`;
   }).join("");
 
+  tbody.querySelectorAll("[data-elo-uid]").forEach(btn => { btn.onclick = () => adminEditElo(btn.dataset.eloUid); });
   tbody.querySelectorAll("[data-filter-uid]").forEach(btn => {
     btn.onclick = () => {
       adminFilterUid = btn.dataset.filterUid;
@@ -1803,6 +1804,22 @@ function renderAdminUsersUI() {
       renderAdminMatchesUI();
     };
   });
+}
+
+async function adminEditElo(uid){
+  if(!isAdminUser() || !fbReady) return;
+  const p = allUsersCache[uid]?.profile || {}, cur = p.elo ?? 1000, who = p.name || p.email || uid;
+  const raw = prompt(`Sửa Elo của "${who}"\nElo hiện tại: ${cur}\nNhập Elo mới (100 – 5000):`, String(cur));
+  if(raw === null) return;
+  const v = Math.round(Number(raw.trim()));
+  if(!Number.isFinite(v) || v < 100 || v > 5000){ alert("Elo phải là số từ 100 đến 5000."); return; }
+  if(v === cur){ return; }
+  if(!confirm(`Đổi Elo của "${who}": ${cur} → ${v}?`)) return;
+  try{
+    await update(ref(db, `users/${uid}/profile`), { elo: v });
+    try{ await push(ref(db, "adminLog"), { type:"elo", adminUid:user.uid, adminEmail:user.email || "", targetUid:uid, targetName:who, from:cur, to:v, ts:Date.now() }); }catch(e){}
+    alert(`Đã đổi Elo của ${who}: ${cur} → ${v}`);
+  }catch(e){ alert("Không đổi được Elo: " + e.message + "\n(Kiểm tra Firebase Rules: admin cần được phép ghi users/*/profile)"); }
 }
 
 function renderAdminMatchesUI() {
