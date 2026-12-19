@@ -404,7 +404,7 @@ main{max-width:1440px;padding:18px clamp(16px,4vw,64px) 72px}.utility-strip{disp
 /* Game room */
 #game>.panel{padding:22px;background:linear-gradient(145deg,#141d27,#0d131b);border-color:#ffffff17}.game-wrap{grid-template-columns:minmax(0,1fr) 290px;gap:20px}.game-wrap>.board-col{max-width:760px;margin:auto;width:100%}.board-shell{max-width:760px;border:9px solid #252c31;border-radius:13px;background:#252c31;box-shadow:0 0 0 1px #d5b77a77,0 22px 65px #000b;transition:box-shadow .35s}.board-shell #boardCanvas{border-radius:3px}.playerbar{background:#141d26;border:1px solid #ffffff13;border-radius:10px;box-shadow:none;margin:9px 0;padding:11px 14px}.playerbar strong{font-size:13px}.playerbar span{font-size:12px}.sidebox>div{background:#121a23;border-color:#ffffff15;box-shadow:none}.sidebox .panel{background:#121a23}.sidebox h2{font-family:'DM Sans',sans-serif;font-size:12px!important;letter-spacing:1px;text-transform:uppercase;color:#cdb783}.move-list{background:#0b1118;border-color:#ffffff12;border-radius:9px}.move-row{border-color:#ffffff0b}.game-wrap .actions button{font-size:11px;padding:9px 10px;border-radius:8px}.status{background:#171f28;border-color:#ffffff12;color:#d8c28f;border-radius:9px;font-size:12px}.cap{min-height:12px;color:#b9a77e;font-size:13px}
 /* Board pieces and move effects */
-#boardCanvas{filter:drop-shadow(0 1px 0 #0003)}
+#boardCanvas{filter:none}
 .hell-intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#48141d 0%,#1a0b11 36%,#08080d 78%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility .45s;overflow:hidden}.hell-intro.show{opacity:1;visibility:visible}.hell-intro-grid{position:absolute;inset:-50%;background:linear-gradient(#ff4b5c0c 1px,transparent 1px),linear-gradient(90deg,#ff4b5c0c 1px,transparent 1px);background-size:54px 54px;transform:perspective(500px) rotateX(62deg) scale(1.6);animation:hellGrid 5s linear infinite}.hell-intro-content{position:relative;text-align:center;animation:hellReveal .65s cubic-bezier(.2,.8,.2,1) both}.hell-kicker{font-size:10px;letter-spacing:5px;color:#ff9b9f}.hell-emblem{font:100px/1 'Noto Sans Symbols 2','Segoe UI Symbol',serif;color:#ff737b;text-shadow:0 0 45px #ff243d88;margin:16px 0}.hell-title{font:900 clamp(48px,10vw,92px)/1 'DM Sans',sans-serif;letter-spacing:8px;color:#fff;text-shadow:0 0 15px #ff273d,0 0 55px #e71d35aa}.hell-subtitle{font-size:9px;letter-spacing:4px;color:#ff9b9f;margin-top:15px}.hell-progress{width:190px;height:2px;background:#ffffff24;margin:26px auto 0;overflow:hidden}.hell-progress i{display:block;width:100%;height:100%;background:#ff5965;transform-origin:left;animation:hellProgress 3s linear forwards}@keyframes hellGrid{to{background-position:0 54px,54px 0}}@keyframes hellReveal{from{opacity:0;transform:translateY(20px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}@keyframes hellProgress{to{transform:scaleX(0)}}
 @media(max-width:1050px){.topbar{grid-template-columns:auto 1fr;gap:10px}.tabs{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto}.header-right{grid-column:2;grid-row:1;justify-self:end}.rival-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-wrap{grid-template-columns:minmax(0,1fr) 250px}.hero-art{right:3%;opacity:.65}}
 @media(max-width:700px){.topbar{padding:10px 14px}.brand{font-size:13px}.brand-mark{width:36px;height:36px}.header-right{gap:6px}.user-pill{display:none}.auth-button{font-size:11px;padding:8px 10px}.tabs{gap:2px}.tabs button{padding:9px 10px;font-size:10px}.tabs button span{display:none}main{padding:12px 12px 60px}.utility-strip{margin-bottom:12px}.arena-hero{min-height:300px;padding:28px 22px;align-items:flex-start}.arena-copy h1{font-size:43px}.arena-copy p{max-width:230px;font-size:12px}.hero-art{right:-78px;top:46%;opacity:.3;transform:translateY(-50%) scale(.8)}.hero-foot{padding:9px 18px;font-size:7px}.hero-hint{font-size:9px}.section-heading{margin-top:26px}.section-heading h2{font-size:23px}.rival-grid{gap:9px}.rival-card{min-height:218px;padding:13px}.rival-piece{font-size:61px;margin:15px 0 6px}.rival-name{font-size:17px}.rival-desc{font-size:9px}.rival-bottom b{font-size:7px}.rival-dots i{width:8px}.pre-game-grid{grid-template-columns:1fr}.setup-panel,.daily-panel{padding:17px}.game-wrap{grid-template-columns:1fr}.game-wrap>.board-col{max-width:100%}.board-shell{border-width:5px}.sidebox{display:grid;grid-template-columns:1fr}.sidebox .move-list{height:145px}#game>.panel{padding:12px}.game-wrap .actions button{flex:1}.playerbar{padding:9px 11px}.hero-actions{margin-top:21px}}
@@ -1684,6 +1684,23 @@ function futLoad(){
     im.src = P[k]; futImgs[k] = im;
   });
 }
+// Bù độ mềm khi thu nhỏ ảnh pha lê. Chỉ xử lý phần đặc, giữ nguyên alpha ở viền.
+function sharpenCrystal(g,size){
+  const frame=g.getImageData(0,0,size,size);
+  const out=frame.data, src=out.slice(), stride=size*4;
+  for(let y=1;y<size-1;y++){
+    for(let x=1;x<size-1;x++){
+      const i=y*stride+x*4;
+      if(src[i+3]<245 || src[i-1]<220 || src[i+7]<220 ||
+         src[i-stride+3]<220 || src[i+stride+3]<220) continue;
+      for(let j=i;j<i+3;j++){
+        const mean=(src[j-4]+src[j+4]+src[j-stride]+src[j+stride])*.25;
+        out[j]=src[j]+Math.max(-24,Math.min(24,(src[j]-mean)*.72));
+      }
+    }
+  }
+  g.putImageData(frame,0,0);
+}
 function futPieceSprite(color, type, size){
   futLoad();
   const k = color + type, im = futImgs[k], F = window.__FUT || {}, d = (F.dims || {})[k];
@@ -1706,6 +1723,7 @@ function futPieceSprite(color, type, size){
   g.fillRect(0,0,size,size);
   g.globalCompositeOperation="source-over";
   g.drawImage(im,x,y,w,h);
+  sharpenCrystal(g,size);
   return (spriteCache[key] = c);
 }
 // Trả về sprite của skin; null = dùng đường vẽ mặc định
@@ -2816,7 +2834,7 @@ function drawBoardCanvas() {
   const dpr = window.devicePixelRatio || 1;
   let displaySize;
   if(animating && lastDisplaySize) displaySize = lastDisplaySize; // đang animation: khỏi đo layout mỗi khung hình
-  else { const rect = canvas.getBoundingClientRect(); displaySize = lastDisplaySize = Math.max(280, Math.floor(rect.width || 640)); }
+  else { const rect = canvas.getBoundingClientRect(); displaySize = lastDisplaySize = rect.width || 640; }
   // Android may report a fractional devicePixelRatio (e.g. 2.625).
   // Canvas backing dimensions are integers; round once to avoid resetting
   // the backing store on every redraw, which causes visible flashing.
@@ -2850,6 +2868,15 @@ function drawBoardCanvas() {
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Đường phân ô rộng một pixel vật lý, không làm mờ nền kim loại.
+  if(boardSkin==="future"){
+    ctx.fillStyle="rgba(22,47,79,.56)";
+    for(let i=1;i<8;i++){
+      const edge=Math.round(i*sqSize);
+      ctx.fillRect(edge,0,1,canvas.height);
+      ctx.fillRect(0,edge,canvas.width,1);
+    }
+  }
   const nowT = performance.now();
   const mvKey = lastMove ? dc.histLen + lastMove.from + lastMove.to : "";
   if (mvKey !== lastGlowKey) { lastGlowKey = mvKey; moveGlowStart = nowT; }
@@ -2920,7 +2947,9 @@ function drawBoardCanvas() {
         const future=boardSkin==="future";
         if(future) neonBase(x,y,sqSize,piece.color,selected===sq ? 1 : 0,piece.type);
         const pad=future && pieceSkin!=="future" ? sqSize*.045 : 0;
-        ctx.drawImage(pieceSprite(piece.color, piece.type, Math.round(sqSize)), x+pad, y, sqSize-2*pad, sqSize-2*pad);
+        // Vẽ 1:1 trên pixel nguyên để tránh nội suy lần hai trên màn hình Retina.
+        const px=Math.round(sqSize-2*pad);
+        ctx.drawImage(pieceSprite(piece.color,piece.type,px),Math.round(x+pad),Math.round(y));
         ctx.restore();
       }
 
@@ -3029,6 +3058,16 @@ canvas.addEventListener("pointerdown", e => {
 });
 
 let _rzRaf = 0;
+// Đo lại sau khi đổi giao diện hoặc khi bàn vừa hiện ra.
+if(typeof ResizeObserver!=="undefined"){
+  new ResizeObserver(([entry])=>{
+    const width=entry.contentRect.width;
+    if(!width || Math.abs(width-lastDisplaySize)<.01) return;
+    lastDisplaySize=width;
+    cancelAnimationFrame(_rzRaf);
+    _rzRaf=requestAnimationFrame(drawBoardCanvas);
+  }).observe(canvas);
+}
 window.addEventListener("resize", () => { lastDisplaySize = 0; cancelAnimationFrame(_rzRaf); _rzRaf = requestAnimationFrame(drawBoardCanvas); });
 
 function startGame(){
