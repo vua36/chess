@@ -1722,15 +1722,108 @@ let animating = null; // {from,to,piece,start,duration}
 let drawCache = null, lastDisplaySize = 0, lastMoveListKey = null;
 const ANIM_DURATION = 300;
 let animationFrame = 0;
-function startMoveAnimation(from, to, piece) {
-  if (animationFrame) cancelAnimationFrame(animationFrame);
-  animating = {from, to, piece:{...piece}, start:performance.now(), duration:ANIM_DURATION};
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function neonBase(x,y,s,color,energy=0){
+  ctx.save();
+  ctx.translate(x+s*.5,y+s*.85);
+  ctx.scale(s,s*.29);
+  const ink = color==="w" ? "#38f4ff" : "#ba88ff";
+  const light=ctx.createRadialGradient(0,0,.04,0,0,.48);
+  light.addColorStop(0,ink+"da");
+  light.addColorStop(.68,"#081435cc");
+  light.addColorStop(1,ink+"00");
+  ctx.fillStyle=light;
+  ctx.fillRect(-.5,-.5,1,1);
+  ctx.strokeStyle=ink;
+  ctx.lineWidth=.036;
+  ctx.beginPath();
+  ctx.arc(0,0,.36+energy*.055,0,2*Math.PI);
+  ctx.stroke();
+  ctx.strokeStyle="#efffff";
+  ctx.lineWidth=.022;
+  for(let i=0;i<3;i++){
+    ctx.rotate(Math.PI*2/3);
+    ctx.beginPath();
+    ctx.arc(0,0,.31,energy,energy+.83);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Separate transparent layer lets the crest rise past rank eight.
+function promotionCrest(move,delay){
+  const owner=game, start=performance.now()+delay;
+  const ink={q:"#ff74cf",r:"#ffb648",b:"#42edff",n:"#849aff"}[move.promotion];
+  const layer=document.createElement("canvas");
+  layer.width=360; layer.height=160;
+  layer.setAttribute("aria-hidden","true");
+  layer.style.cssText="position:fixed;pointer-events:none;z-index:12";
+  (document.fullscreenElement || document.body).append(layer);
+  const g=layer.getContext("2d");
+  function frame(now){
+    const t=(now-start)/1250, piece=game.get(move.to);
+    if(t>=1 || reviewMode || game!==owner || piece?.type!==move.promotion || piece.color!==move.color){
+      layer.remove();
+      return;
+    }
+    requestAnimationFrame(frame);
+    if(t<0) return;
+    const box=canvas.getBoundingClientRect(), s=box.width/8;
+    const {row,col}=squareToGrid(move.to);
+    const k=Math.min(s,Math.max(0,box.top+row*s+8));
+    const cx=box.left+(col+.5)*s;
+    const w=Math.min(k*2.25,2*cx,2*(innerWidth-cx));
+    Object.assign(layer.style,{width:w+"px",height:k+"px",left:(cx-w/2)+"px",top:Math.max(0,box.top+row*s-k+4)+"px"});
+    g.clearRect(0,0,360,160);
+    g.save();
+    g.translate(180,83);
+    g.globalAlpha=Math.min(1,t*10,(1-t)*4);
+    const open=reducedMotion.matches ? 1 : 1-Math.pow(Math.max(0,1-t*3),3);
+    g.shadowColor=ink; g.shadowBlur=18;
+    for(const side of [-1,1]){
+      g.save();
+      g.scale(side*open,1);
+      const silver=g.createLinearGradient(40,0,164,0);
+      silver.addColorStop(0,"#506184");
+      silver.addColorStop(.55,"#fff");
+      silver.addColorStop(1,ink);
+      g.fillStyle=silver; g.strokeStyle="#101933"; g.lineWidth=3;
+      for(let i=0;i<5;i++){
+        g.beginPath();
+        g.moveTo(30,-18+i*9);
+        g.quadraticCurveTo(100,-12+i*13,166-i*15,-69+i*29);
+        g.quadraticCurveTo(119-i*13,12+i*15,30,13+i*7);
+        g.fill(); g.stroke();
+        g.shadowBlur=0;
+      }
+      g.restore();
+    }
+    g.fillStyle="#0c142b"; g.strokeStyle=ink; g.lineWidth=5;
+    g.beginPath(); g.arc(0,0,48,0,2*Math.PI); g.fill(); g.stroke();
+    g.shadowBlur=0;
+    g.fillStyle=ink; g.font="70px serif"; g.textAlign="center";
+    g.fillText({q:"♛",r:"♜",b:"♝",n:"♞"}[piece.type],0,24);
+    g.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+function startMoveAnimation(move) {
+  if(!move) return;
+  cancelAnimationFrame(animationFrame);
+  animating=null;
+  const {from,to,color,piece}=move;
+  const future=boardSkin==="future";
+  const duration=reducedMotion.matches ? 0 : future ? 340 : ANIM_DURATION;
+  if(move.promotion) promotionCrest(move,duration);
+  if(!duration) return;
+  animating={from,to,piece:{color,type:piece},future,start:performance.now(),duration,fen:game.fen()};
   animationFrame = requestAnimationFrame(animateFrame);
 }
 function animateFrame(now) {
   if (!animating) { animationFrame = 0; return; }
   drawBoardCanvas();
-  if (now - animating.start >= animating.duration) {
+  if (!animating || now - animating.start >= animating.duration) {
     animating = null;
     animationFrame = 0;
     drawBoardCanvas();
@@ -2662,6 +2755,7 @@ function drawBoardCanvas() {
   const sqSize = canvas.width / 8;
   // Cache dữ liệu theo thế cờ: lịch sử/nước đi hợp lệ chỉ tính 1 lần mỗi nước, không tính lại ở từng khung hình animation.
   const fk = game.fen();
+  if(animating && animating.fen!==fk) animating=null;
   if(!drawCache || drawCache.fen !== fk || drawCache.sel !== selected){
     const boardNow = game.board(), turnNow = game.turn();
     let mateSq = null;
@@ -2750,7 +2844,10 @@ function drawBoardCanvas() {
         ctx.shadowColor = "rgba(0,0,0,0.25)";
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
-        ctx.drawImage(pieceSprite(piece.color, piece.type, Math.round(sqSize)), x, y, sqSize, sqSize);
+        const future=boardSkin==="future";
+        if(future) neonBase(x,y,sqSize,piece.color,selected===sq ? 1 : 0);
+        const pad=future ? sqSize*.045 : 0;
+        ctx.drawImage(pieceSprite(piece.color, piece.type, Math.round(sqSize)), x+pad, y, sqSize-2*pad, sqSize-2*pad);
         ctx.restore();
       }
 
@@ -2808,8 +2905,31 @@ function drawBoardCanvas() {
     const t = t0*t0*(3-2*t0), size = canvas.width/8;
     const x = (p1.col + .5 + (p2.col-p1.col)*t)*size-size/2;
     const y = (p1.row + .5 + (p2.row-p1.row)*t)*size-size/2;
+    const lift=a.future ? Math.sin(Math.PI*t) : 0;
+    if(a.future){
+      ctx.save();
+      ctx.strokeStyle=a.piece.color==="w" ? "#47faff" : "#bc92ff";
+      ctx.lineCap="round";
+      for(let i=1;i<=10;i++){
+        const u=Math.max(0,t-i*.038);
+        ctx.globalAlpha=lift*(11-i)*.075;
+        ctx.lineWidth=size*(12-i)*.012;
+        ctx.beginPath();
+        ctx.moveTo(x+size*.5,y+size*.85);
+        ctx.lineTo((p1.col+.5+(p2.col-p1.col)*u)*size,(p1.row+.85+(p2.row-p1.row)*u)*size);
+        ctx.stroke();
+      }
+      ctx.restore();
+      neonBase(x,y,size,a.piece.color,lift);
+      const pad=.045*(1-lift)*size;
+      ctx.save();
+      ctx.translate(x+pad,y-lift*size*.15);
+      ctx.drawImage(pieceSprite(a.piece.color,a.piece.type,Math.round(size)),0,0,size-2*pad,size-2*pad);
+      ctx.restore();
+    } else {
     ctx.save();ctx.shadowColor="#0009";ctx.shadowBlur=size*.18;ctx.shadowOffsetY=size*.07;
     ctx.drawImage(pieceSprite(a.piece.color,a.piece.type,Math.round(size)),x,y,size,size);ctx.restore();
+    }
   }
 
   // Co trang cam o vua bi chieu het, ve tren cung de khong bi quan khac che
@@ -3400,7 +3520,6 @@ async function squareClick(sq){
         const choice=prompt("Phong cấp thành: q (Hậu), r (Xe), b (Tượng), n (Mã)","q");
         promotion=["q","r","b","n"].includes((choice||"q").toLowerCase())?(choice||"q").toLowerCase():"q";
       }
-      const movingPiece = game.get(selected);
       const moveRes = game.move({from:selected, to:sq, promotion});
       if (checkCustomRepetition()) {
         setTimeout(() => checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)"), 50);
@@ -3412,8 +3531,7 @@ async function squareClick(sq){
       const isCapture = !!moveRes.captured;
       const isCheck = game.in_check();
       playSound(sfxFor(moveRes, game));
-      if (movingPiece) startMoveAnimation(moveRes.from, sq, movingPiece);
-      // The animation is disabled for mobile stability, so redraw synchronously.
+      startMoveAnimation(moveRes);
       render();
       if(isOnlineGame && roomId && fbReady) {
         await update(ref(db, `rooms/${roomId}`), {
@@ -3908,8 +4026,7 @@ function pickVariety(uci){
 function applyBotUci(uci){
   const moveObj = { from: uci.slice(0,2), to: uci.slice(2,4), promotion: uci[4] || "q" };
   try {
-    const movingPiece = game.get(moveObj.from);
-    game.move(moveObj);
+    const played=game.move(moveObj);
     if (checkCustomRepetition()) {
       checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
       return;
@@ -3918,8 +4035,7 @@ function applyBotUci(uci){
     const isCapture = !!game.history({verbose:true}).slice(-1)[0]?.captured;
     const isCheck = game.in_check();
     playSound(sfxFor(game.history({verbose:true}).slice(-1)[0], game));
-    if (movingPiece) startMoveAnimation(moveObj.from, moveObj.to, movingPiece);
-    // startMoveAnimation is intentionally disabled on mobile; render must still run.
+    startMoveAnimation(played);
     render();
     checkGameOver();
     setTimeout(startPonder, 40); // tới lượt bạn → Địa ngục bắt đầu nghĩ ké
@@ -4031,7 +4147,7 @@ function fallbackMove(){
       move=scored[0].m;
     }
   }
-  game.move(move);
+  startMoveAnimation(game.move(move));
   if (checkCustomRepetition()) {
     checkGameOver(null, "Hoà cờ (Lặp lại 3 lần)");
     return;
@@ -4792,7 +4908,7 @@ function subscribeRoom(id, myColor) {
       if(!game.load_pgn(data.pgn) && dAdm) game.load(data.fen);
       if(rejoinPending){ rejoinPending = false; try{ rebuildPositionHistory(); }catch(e){} }
       if(dAdm) renderCaptured();
-      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human) playSound(sfxFor(lm, game)); }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
+      if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human){ startMoveAnimation(lm); playSound(sfxFor(lm, game)); } }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
       render();
       if(game.game_over()) checkGameOver();
     } else if(data.fen && data.fen !== game.fen()) {
