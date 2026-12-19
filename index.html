@@ -1190,6 +1190,7 @@ try {
     onAuthStateChanged(auth, async u => {
       user = u;
       renderUser();
+      try{ bootRestoreRoom(u); }catch(e){}
       if(u){
         $("authModal").classList.remove("open");
         const pRef = ref(db, `users/${u.uid}/profile`);
@@ -1247,6 +1248,47 @@ let game=new Chess(), selected=null, flipped=false, mode="easy", human="w";
 let isLocal=false, _capSide=null, autoFlip=(()=>{ try{ return localStorage.getItem("localAutoFlip")==="1"; }catch(e){ return false; } })();
 let saveEnabled=false, pendingBot=false;
 const SAVE_KEY="chess_ultimate_save_v1", HIST_KEY="chess_ultimate_history_v1", CAPV={p:1,n:3,b:3,r:5,q:9};
+// Ván ONLINE không lưu ở SAVE_KEY (ván nằm trên server) → nhớ riêng phòng đang chơi để tải lại trang là vào lại đúng phòng đó,
+// thay vì dựng lại ván cũ (đã kết thúc) của bot còn nằm trong SAVE_KEY.
+const ROOM_KEY="chess_ultimate_room_v1";
+let bootDone=false, rejoinPending=false;
+function saveRoomKey(id, color){ try{ localStorage.setItem(ROOM_KEY, JSON.stringify({ id, color, t:Date.now() })); }catch(e){} }
+function clearRoomKey(){ try{ localStorage.removeItem(ROOM_KEY); }catch(e){} }
+function loadRoomKey(){
+  try{
+    const k = JSON.parse(localStorage.getItem(ROOM_KEY) || "null");
+    if(k && typeof k.id === "string" && k.id && (k.color === "w" || k.color === "b") && Date.now() - (k.t || 0) < 6 * 3600 * 1000) return k;
+  }catch(e){}
+  return null;
+}
+async function tryRestoreOnlineRoom(aborted){ // trả về "ok" | "gone" (phòng đã hết/kết thúc) | "err" (lỗi mạng)
+  const k = loadRoomKey();
+  if(!k || !fbReady || !user) return "gone";
+  try{
+    const snap = await get(ref(db, `rooms/${k.id}`));
+    if(aborted && aborted()) return "err"; // đã quá hạn chờ và đã dựng lại ván trên máy → không giành lại màn hình nữa
+    if(!snap.exists()) return "gone";
+    const val = snap.val();
+    if((val.host !== user.uid && val.guest !== user.uid) || val.status !== "playing") return "gone";
+    if(val.pgn){ const t = new Chess(); if(!t.load_pgn(val.pgn)) return "gone"; if(!val.adm && t.game_over()) return "gone"; }
+    roomId = k.id;
+    game = new Chess(); positionHistory = new Map(); checkCustomRepetition();
+    clockSeconds = typeof val.clockSeconds === "number" ? val.clockSeconds : 600;
+    rejoinPending = true;
+    subscribeRoom(k.id, roomColorFor(val));
+    return "ok";
+  }catch(e){ console.warn("Vào lại phòng online:", e); return "err"; }
+}
+async function bootRestoreRoom(u){ // gọi khi đã biết trạng thái đăng nhập
+  if(bootDone) return;
+  bootDone = true;
+  let r = "gone";
+  if(u && fbReady){
+    let timedOut = false;
+    r = await Promise.race([tryRestoreOnlineRoom(() => timedOut), new Promise(res => setTimeout(() => { timedOut = true; res("err"); }, 8000))]);
+  }
+  if(r !== "ok"){ if(r === "gone") clearRoomKey(); restoreSavedGame(); render(); } // không vào lại được phòng → mới dựng lại ván trên máy
+}
 
 // === AUDIO SYSTEM (Web Audio API) · tiếng quân cờ gỗ kiểu chess.com ===
 // Tổng hợp trực tiếp bằng Web Audio (không cần file âm thanh). Mỗi "cú đánh" gồm:
@@ -2466,6 +2508,7 @@ function startGame(){
   botStartPending = !isLocal && human === "b" && mode === "hell"; // chỉ Địa ngục mới chờ nút Bắt đầu; các bot khác đi luôn
   flipped = !isLocal && human === "b";
   saveEnabled = true;
+  clearRoomKey();
   clockSeconds = Number($("timeChoice").value);
   remaining = { w: clockSeconds, b: clockSeconds };
 
@@ -2504,12 +2547,12 @@ function startGame(){
     startClock();
     playSound("start");
     if(human === "b") setTimeout(() => { if(!isOnlineGame && !botStartPending && !game.game_over() && !matchRecorded && game.turn() !== human && !engineBusy) botMove(); }, 250); // bot cầm Trắng đi luôn
-  }
+  }  saveGame();
 }
 
 $("startBtn").onclick = startGame;
 function gameInProgress(){
-  return !reviewMode && !matchRecorded && !game.game_over() && game.history().length > 0 && saveEnabled;
+  return !reviewMode && !matchRecorded && !game.game_over() && game.history().length > 0 && (saveEnabled || isOnlineGame);
 }
 function stopBotThinking(){
   pendingBot = false; earlyStop = null; engineBusy = false;
@@ -3645,6 +3688,7 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
   if(!game.game_over() && !timeoutWinnerColor && !forceReason) return false;
   if(matchRecorded) return true;
   matchRecorded = true;
+  clearRoomKey();
   updateMatchLock();
   stopPonder();
   if(!reviewMode && game.history().length > 0) $("reviewBtn").hidden = false; // hiện nút Xem lại ngay khi ván kết thúc, không chờ render()
@@ -4324,6 +4368,8 @@ function subscribeRoom(id, myColor) {
   let clockSynced = false;
   isOnlineGame = true; isLocal = false;
   matchRecorded = false;
+  saveRoomKey(id, myColor);
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   $("resignBtn").hidden = false;
   $("forceBotBtn").hidden = true; // online không có ép bot thua
   // Khởi động đồng hồ cho online (dùng thời gian đã chọn hoặc mặc định)
@@ -4339,6 +4385,7 @@ function subscribeRoom(id, myColor) {
     if(!snap.exists()) return;
     const data = snap.val();
     onlineRoomData = data;
+    if(!matchRecorded) saveRoomKey(id, myColor); // gia hạn thời hạn nhớ phòng
 
     // Phát hiện đầu hàng từ đối thủ
     if(data.status === "resigned" && data.winner && !matchRecorded) {
@@ -4377,6 +4424,7 @@ function subscribeRoom(id, myColor) {
     if(data.pgn) {
       const prevLen = game.history().length;
       if(!game.load_pgn(data.pgn) && dAdm) game.load(data.fen);
+      if(rejoinPending){ rejoinPending = false; try{ rebuildPositionHistory(); }catch(e){} }
       if(dAdm) renderCaptured();
       if(!dAdm && game.history().length === prevLen + 1){ try{ const lm = game.history({verbose:true}).slice(-1)[0]; if(lm && lm.color !== human) playSound(sfxFor(lm, game)); }catch(e){} } // tiếng nước đi của đối thủ online (nước của mình đã có tiếng lúc đi)
       render();
@@ -4858,7 +4906,11 @@ document.addEventListener("keydown", e => {
   if(e.key === "ArrowLeft") hvGo(hv.ply - 1); else if(e.key === "ArrowRight") hvGo(hv.ply + 1); else if(e.key === "Escape"){ hvStop(); $("histModal").hidden = true; }
 });
 
-restoreSavedGame();
+if(loadRoomKey()){
+  // Đang có ván ONLINE dở → KHÔNG dựng lại ván cũ trên máy; chờ đăng nhập xong rồi vào lại phòng.
+  // Quá 6 giây vẫn chưa biết (mất mạng…) thì mới dựng lại ván trên máy như trước.
+  setTimeout(() => { if(!bootDone){ bootDone = true; restoreSavedGame(); render(); } }, 6000);
+}else{ bootDone = true; restoreSavedGame(); }
 
 renderUser();
 render();
