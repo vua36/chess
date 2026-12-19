@@ -896,6 +896,16 @@ body:has(#home.active) main{padding-top:0!important}
 .sk-bd.fut{background:var(--fut-frame) center/cover no-repeat;border-color:#2a5a7a}
 body .board-shell.sk-fut:not(.fullscreen){background:var(--fut-frame) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:flow-root}
 body .board-shell.sk-fut:not(.fullscreen) #boardCanvas{width:79.2%;margin:10.4%}
+
+#promotionPicker{box-sizing:border-box;width:min(94vw,380px);margin:auto;padding:15px;border:1px solid #668caf;border-radius:20px;color:#eff7ff;background:linear-gradient(145deg,#192e46,#080e1b);box-shadow:0 14px 55px #000b}
+#promotionPicker::backdrop{background:#04091280}
+#promotionPicker header{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin-bottom:10px}
+#promotionPicker button{min-width:0;min-height:44px;padding:5px;border:1px solid #45627f;border-radius:12px;background:linear-gradient(#456081,#16283e);color:white;font:600 14px system-ui;touch-action:manipulation;box-shadow:none}
+#promotionPicker.darkPieces section button{background:linear-gradient(#d6e7f7,#809fbe);color:#081526}
+#promotionPicker header button{padding:0 12px;background:#111d30;color:#bceaff}
+#promotionPicker section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#promotionPicker canvas{display:block;width:100%;height:auto;margin:2px auto 6px}
+#promotionPicker button:is(:hover,:focus-visible,:active){outline:2px solid #60e5ff;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -3567,6 +3577,33 @@ $("adminChangeBtn").onclick = () => {
 };
 document.querySelectorAll("#adminChangePicker .chg-btn").forEach(b => { b.onclick = () => { adminChangeType = b.dataset.t; render(); }; });
 
+function choosePromotion(color){
+  const dialog=document.createElement("dialog");
+  dialog.id="promotionPicker";
+  dialog.classList.toggle("darkPieces",color==="b");
+  dialog.setAttribute("aria-labelledby","promotionTitle");
+  dialog.innerHTML='<header><strong id="promotionTitle">Chọn quân phong cấp</strong><button type="button">Hủy</button></header><section></section>';
+  dialog.querySelector("button").onclick=()=>dialog.close();
+  for(const [type,name] of Object.entries({q:"Hậu",r:"Xe",b:"Tượng",n:"Mã"})){
+    const button=document.createElement("button");
+    button.type="button";
+    const icon=document.createElement("canvas");
+    icon.width=icon.height=192;
+    icon.getContext("2d").drawImage(pieceSprite(color,type,192),0,0,192,192);
+    button.append(icon,name);
+    button.onclick=()=>dialog.close(type);
+    dialog.querySelector("section").append(button);
+  }
+  (document.fullscreenElement || document.body).append(dialog);
+  return new Promise(resolve=>{
+    dialog.onclose=()=>{
+      dialog.remove();
+      resolve(dialog.returnValue);
+    };
+    dialog.showModal();
+  });
+}
+
 async function squareClick(sq){
   if(preStartDeleteMode && botStartPending){ adminDeletePiece(sq, true); return; }
   if(adminChangeMode){ adminChangePiece(sq); return; }
@@ -3580,8 +3617,10 @@ async function squareClick(sq){
     if(target){
       let promotion="q";
       if(target.flags.includes("p")){
-        const choice=prompt("Phong cấp thành: q (Hậu), r (Xe), b (Tượng), n (Mã)","q");
-        promotion=["q","r","b","n"].includes((choice||"q").toLowerCase())?(choice||"q").toLowerCase():"q";
+        const owner=game, fen=game.fen();
+        promotion=await choosePromotion(target.color);
+        if(!promotion || game!==owner || game.fen()!==fen || selected!==target.from ||
+           reviewMode || matchRecorded || engineBusy) return;
       }
       const moveRes = game.move({from:selected, to:sq, promotion});
       if (checkCustomRepetition()) {
@@ -4224,6 +4263,7 @@ function fallbackMove(){
 async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
   if(!game.game_over() && !timeoutWinnerColor && !forceReason) return false;
   if(matchRecorded) return true;
+  document.getElementById("promotionPicker")?.close();
   matchRecorded = true;
   if(forceReason && /đầu hàng/i.test(forceReason) && timeoutWinnerColor){ // bên đầu hàng = bên không thắng → cắm cờ trắng lên Vua
     resignedColor = timeoutWinnerColor === "w" ? "b" : "w";
