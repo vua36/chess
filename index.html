@@ -3405,15 +3405,18 @@ function seaSound(t){
   sfxHit(t+1.04,1720,.22,.08,{low:145});
   swell(1.19,.94,2000,95,.55,.16);
   for(let i=0;i<9;i++)sfxTone(t+1.28+i*.052,285+(i*137)%410,.034,.091);
-  [440,659.25,880,1318.5].forEach((hz,i)=>sfxTone(t+1.82+i*.064,hz,.115/(1+i*.32),.95));
+  swell(1.59,.42,530,4600,.24,.28);
+  sfxHit(t+1.96,640,.46,.19,{low:94,n:1.22});
+  sfxTone(t+1.96,1875,.077,.38);
+  [440,659.25,880,1318.5].forEach((hz,i)=>sfxTone(t+1.96+i*.064,hz,.115/(1+i*.32),.95));
 }
 function drawAbyss(col,row,color,age){
   const g=abyss.getContext("2d");
   const t=reducedMotion.matches?3:age/1000;
   const ease=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
-  const rise=ease(.21,.74),bite=ease(.87,1.055),sink=ease(1.14,1.68),seal=ease(1.69,2.06);
+  const rise=ease(.21,.74),bite=ease(.87,1.055),sink=ease(1.14,1.68),seal=ease(1.82,2.04);
   const dir=col<4?-1:1,dx=.055*dir,dy=.04;
-  const focus=ease(0,.6)*(1-ease(2.16,2.7)),zoom=1+2.28*focus;
+  const focus=ease(0,.6)*(1-ease(2.36,2.89)),zoom=1+2.28*focus;
   const framed=boardSkin==="atlantis" && !canvas.parentElement.classList.contains("fullscreen");
   const side=framed?canvas.parentElement.clientWidth:canvas.clientWidth;
   const size=Math.min(1536,Math.ceil(side*Math.max(2,devicePixelRatio)));
@@ -3457,12 +3460,27 @@ function drawAbyss(col,row,color,age){
   }
   g.restore();
   function king(){
-    const k=(1-ease(.89,1.05))*(1-.717*ease(.31,.71))/scale;
-    if(!k)return;
-    g.save();g.translate(dx*rise,dy*rise-.095*Math.sin(rise*Math.PI)+bite*.15);
-    g.rotate(-dir*.19*rise);g.drawImage(pieceSprite(color,"k",Math.min(384,Math.round(size/3))),-k/2,-k/2,k,k);g.restore();
+    // Pull the base in first, then let the near teeth occlude the crown.
+    const pull=ease(.864,1.055),depth=ease(.71,1.05);
+    const k=(1-.68*pull)*(1-.71*ease(.31,.71))/scale;
+    if(t>=1.055)return;
+    g.save();
+    g.translate(dx*rise+dir*(.31*rise-.79*pull),dy*rise-.095*Math.sin(rise*Math.PI)+pull*.23);
+    g.rotate(dir*(.22*rise-1.08*pull));
+    g.scale(1-.3*depth,1);
+    g.shadowColor="#000c";g.shadowBlur=8;
+    g.globalAlpha=1-.65*pull;
+    g.drawImage(pieceSprite(color,"k",Math.min(384,Math.round(size/3))),-k/2,-k/2,k,k);
+    g.restore();
   }
-  if(t>=.87)king();
+  if(t>=.68 && t<1.055){
+    g.save();g.translate(dx,dy);g.scale(dir,1);
+    const throat=g.createRadialGradient(-.55,.18,.02,-.45,.18,1.04);
+    throat.addColorStop(0,"#050212");throat.addColorStop(.56,"#300d25");throat.addColorStop(1,"#390f2100");
+    g.fillStyle=throat;g.globalAlpha=ease(.68,.77)*(1-bite);
+    g.beginPath();g.moveTo(-1,.32);g.lineTo(.42,-.61);g.lineTo(.62,.54);g.closePath();g.fill();g.restore();
+    king();
+  }
   if(rise>0 && sink<1 && jaws.naturalWidth){
     g.save();g.translate(dx,dy);g.scale(dir,1);
     // Fade the submerged neck into a moving band of surf.
@@ -3484,7 +3502,7 @@ function drawAbyss(col,row,color,age){
     }
     g.restore();
   }
-  if(t<.87)king();
+  if(t<.68)king();
   for(let i=0;i<110 && t<2.26;i++){
     const a=i*2.4,u=(t-(i%2?.27:1.28)-.17*Math.sin(i))/.83;
     if(u<=0||u>=1)continue;
@@ -3495,9 +3513,35 @@ function drawAbyss(col,row,color,age){
   }
   g.globalAlpha=1;
   g.restore();
-  if(seal){
-    const extent=seal*(1-.15*focus);
-    g.save();g.scale(extent,extent);g.translate(0,.4*(1-seal));
+  if(t>1.57){
+    const progress=Math.min(1,(t-1.57)/.39),flight=1-progress*progress;
+    const hit=Math.max(0,t-1.96),ring=Math.min(1,hit/.46);
+    const extent=(1-.15*focus)*(1+.24*flight);
+    const tx=dir*1.66*flight,ty=.38-2.85*flight;
+    g.save();
+    if(flight){
+      const trail=g.createLinearGradient(tx,ty,tx+dir*.74,ty-1.3);
+      trail.addColorStop(0,"#fffacf");trail.addColorStop(.34,"#5dfbffac");trail.addColorStop(1,"#04ceff00");
+      g.fillStyle=trail;
+      g.beginPath();g.moveTo(tx,ty);g.lineTo(tx+dir*.52,ty-1.45);
+      g.lineTo(tx+dir*1.18,ty-1.24);g.closePath();g.fill();
+    }else{
+      g.save();g.translate(0,.38);
+      g.scale(1,.43);g.fillStyle="#001029c9";circle(0,0,.18);
+      if(ring<1){
+        g.globalAlpha=1-ring;g.lineWidth=.046*(1-ring);g.strokeStyle="#98ffff";
+        g.beginPath();g.arc(0,0,.08+.81*Math.sqrt(ring),0,7);g.stroke();
+        for(let i=0;i<26;i++){
+          const a=i*2.4,r=(.5+.24*Math.cos(i*7))*ring;
+          g.fillStyle=i%2?"#ffd574":"#c0fcff";
+          circle(r*Math.cos(a),r*Math.sin(a)-3.8*ring*(1-ring),.024);
+        }
+      }
+      g.restore();
+    }
+    g.translate(tx,ty);
+    g.rotate(dir*(flight ? .49+.46*flight:.49*Math.exp(-hit*13)*Math.cos(36*hit)));
+    g.scale(extent,extent);g.translate(0,-.49);
     g.shadowColor='#00ecff';g.shadowBlur=12;
     const metal=g.createLinearGradient(-.34,0,.34,.18);
     ['#c37422','#fff9ba','#d69834','#fffcbe','#ae5814'].forEach((v,i)=>metal.addColorStop(i/4,v));
@@ -5448,7 +5492,7 @@ async function checkGameOver(timeoutWinnerColor = null, forceReason = null) {
     const signStr = delta > 0 ? `+${delta}` : `${delta}`;
     const resText = resultForHuman === "win" ? "🎉 Bạn thắng!" : resultForHuman === "loss" ? "Bạn thua!" : "🤝 Hoà cờ!";
     $("gameStatus").textContent = `${reason} · ${resText} (${signStr} Elo → ${eloAfter})`;
-    showEloResult({ result: resultForHuman, reason, opp: opponentName, before: eloBefore, after: eloAfter }, resignedColor ? 1300 : game.in_checkmate() && seaFinale() && !reducedMotion.matches ? Math.max(750,mateFlagStart+2790-performance.now()) : 750);
+    showEloResult({ result: resultForHuman, reason, opp: opponentName, before: eloBefore, after: eloAfter }, resignedColor ? 1300 : game.in_checkmate() && seaFinale() && !reducedMotion.matches ? Math.max(750,mateFlagStart+2980-performance.now()) : 750);
   } catch(err) {
     console.error("Lỗi cập nhật Elo:", err);
   }
