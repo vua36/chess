@@ -1823,7 +1823,9 @@ function moveSound(mv, duration){
     }
     if(notes && (boardSkin==="primal" || pieceSkin==="primal")){
       for(const dt of [.035,.076,.093])sfxHit(land+dt,1560,.13,.032,{n:1.65});
+      sfxHit(land+.102,372,.26,.105,{low:101,n:1.1});
       sfxTone(land+.12,notes[0],.12,.18);
+      sfxTone(land+.176,notes[1]||notes[0]*1.5,.072,.22);
     }else if(notes){
       notes.forEach((hz,i)=>{
         const at=land+i*.084;
@@ -2626,38 +2628,130 @@ function promotionCrest(move,delay){
   requestAnimationFrame(frame);
 }
 
-const HATCH_MS=315;
+const HATCH_MS=350;
+// Adjacent shell segments share the same jagged fracture.
+const shellCuts=Array.from({length:8},(_,i)=>{
+  const angle=i*Math.PI/4+.13*Math.sin(i*7);
+  return [0,.095,.174,.235,.8].map((r,j)=>{
+    const a=angle+[0,.21,-.11,.08,.08][j];
+    return [.5+r*Math.cos(a),.53+r*Math.sin(a)];
+  });
+});
 function drawHatch(a,x,y,size,t){
-  const egg=artisanPiece("primal",a.piece.color,"p",Math.round(size));
-  const u=Math.max(0,(t-.22)/.78), rise=1-Math.pow(1-u,4);
-  const seam=[[.49,.19],[.56,.35],[.44,.44],[.54,.55],[.45,.67],[.53,.9]];
-  ctx.save();
-  ctx.translate(x,y);ctx.scale(size,size);
-  ctx.drawImage(pieceSprite(a.piece.color,a.hatch,Math.round(size)),.5-rise/2,.92*(1-rise),rise,rise);
-  for(const dir of [-1,1]){
+  const color=a.piece.color,px=Math.round(size);
+  const egg=artisanPiece("primal",color,"p",px);
+  const u=Math.max(0,(t-.29)/.71),burst=1-(1-u)**3;
+  const heat=Math.min(1,t/.29)*(1-u);
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  const light=ctx.createRadialGradient(.5,.54,0,.5,.54,.85);
+  ["#fffde6","#ffcb4e","#ff4b05b0","#d9360000"].forEach((c,i)=>light.addColorStop(i/3,c));
+  ctx.globalAlpha=heat;ctx.fillStyle=light;ctx.fillRect(-.4,-.36,1.8,1.8);
+  ctx.globalAlpha=1;
+  if(u){
+    ctx.save();ctx.translate(.5,.82);ctx.scale(1,.28);
+    ctx.globalAlpha=1-u;ctx.lineWidth=.045;ctx.strokeStyle="#fff0a3";
+    ctx.beginPath();ctx.arc(0,0,.18+burst*.74,0,7);ctx.stroke();ctx.restore();
+    const pop=burst+.16*Math.sin(Math.PI*burst);
+    ctx.drawImage(pieceSprite(color,a.hatch,px),.5-pop/2,.92*(1-pop),pop,pop);
+  }
+  ctx.save();ctx.translate(.5,.53);ctx.rotate(.085*Math.sin(t*48)*heat);
+  ctx.scale(1+.16*heat,1+.12*heat);ctx.translate(-.5,-.53);
+  if(!u)ctx.drawImage(egg,0,0,1,1);
+  for(let i=0;i<8;i++){
+    const edge=shellCuts[i],next=shellCuts[(i+1)%8],ang=(i+.5)*Math.PI/4;
     ctx.save();
+    const dx=Math.cos(ang),dy=Math.sin(ang),speed=.49+.13*Math.sin(13*i);
+    ctx.translate(.5+dx*speed*burst,.53+dy*.38*burst-.76*u+1.13*u*u);
+    ctx.rotate((i%2?1:-1)*u*1.18);ctx.translate(-.5,-.53);
     ctx.globalAlpha=1-u*u;
-    ctx.translate(.5+dir*.51*u,.76-.21*Math.sin(u*Math.PI)+.25*u*u);
-    ctx.rotate(dir*u*1.4);ctx.translate(-.5,-.76);
     ctx.beginPath();
-    for(const pt of seam)ctx.lineTo(...pt);
-    ctx.lineTo(.5+dir,.95);ctx.lineTo(.5+dir,0);ctx.closePath();ctx.clip();
-    ctx.drawImage(egg,0,0,1,1);
+    for(const pt of edge)ctx.lineTo(...pt);
+    for(let j=next.length-1;j>=0;j--)ctx.lineTo(...next[j]);
+    ctx.clip();
+    if(u)ctx.drawImage(egg,0,0,1,1);
     ctx.beginPath();
-    for(const pt of seam.slice(0,1+Math.floor(Math.min(1,t/.22)*5)))ctx.lineTo(...pt);
-    ctx.lineWidth=.044;ctx.strokeStyle="#ffe399";ctx.stroke();
+    for(const pt of edge.slice(0,4))ctx.lineTo(...pt);
+    ctx.lineJoin="round";ctx.lineCap="round";
+    ctx.setLineDash([.34,.7]);ctx.lineDashOffset=.34*(1-Math.min(1,t*4.6));
+    ctx.globalAlpha=heat;ctx.strokeStyle="#ff4a00";ctx.lineWidth=.067;ctx.stroke();
+    ctx.strokeStyle="#ffffc4";ctx.lineWidth=.026;ctx.stroke();
     ctx.restore();
   }
-  for(let i=0;i<10 && u>0;i++){
-    ctx.save();
-    ctx.translate(.5+Math.cos(i*2.4)*u*.79,.53-(.46+i*.066)*u+.98*u*u);
-    ctx.rotate(i+u*7);ctx.globalAlpha=1-u;
-    ctx.fillStyle=i%2?"#fff0bc":"#f58229";
-    ctx.beginPath();ctx.moveTo(-.05,0);ctx.lineTo(.04,-.06);ctx.lineTo(.03,.05);ctx.fill();ctx.restore();
+  ctx.restore();
+  for(let i=0;i<26 && u;i++){
+    const angle=2.4*i,r=(.46+.54*(i%7)/6)*burst;
+    ctx.globalAlpha=1-u;
+    ctx.strokeStyle=i%3?"#ffae22":"#fffac2";ctx.lineWidth=.017+i%4*.005;
+    ctx.beginPath();
+    for(const v of [r-.12*(1-u),r])ctx.lineTo(.5+Math.cos(angle)*v,.59+Math.sin(angle)*v-.22*burst+.41*u*u);
+    ctx.stroke();
   }
   ctx.restore();
 }
 
+// Stagger flybys and runs. Both inherit the board's even-odd exclusion clip.
+function prehistoricVisitors(g,t,h,skyW,skyH,skyY,unit){
+  const phase=t%26,reverse=Math.floor(t/26)%2;
+  g.save();g.globalAlpha=1;g.globalCompositeOperation="source-over";
+  if(phase>=3 && phase<5.4 && skyH>1){
+    g.save();g.translate(reverse?0:skyW,skyY);g.scale(reverse?1:-1,1);
+    for(let i=0;i<3;i++){
+      const u=(phase-3-i*.38)/1.52;
+      if(u<0||u>1)continue;
+      const dx=skyW*(.88-i*.19),dy=skyH*(.82+i*.08);
+      g.save();g.translate(dx*u,dy*u+skyH*.09);g.rotate(Math.atan2(dy,dx));
+      g.globalAlpha=Math.sin(Math.PI*u)**.55;
+      const r=unit*(.019-i*.0035),tail=r*15;
+      const streak=g.createLinearGradient(-tail,0,0,0);
+      streak.addColorStop(0,"#ff4b0000");streak.addColorStop(.7,"#ff5800dc");streak.addColorStop(1,"#ffffce");
+      g.fillStyle=streak;g.beginPath();g.moveTo(-tail,0);g.lineTo(0,-r);g.lineTo(0,r);g.fill();
+      g.shadowColor="#ff6100";g.shadowBlur=r*2.8;
+      g.fillStyle="#fff4b9";g.beginPath();g.arc(0,0,r,0,7);g.fill();
+      g.shadowBlur=0;
+      for(let j=0;j<18;j++){
+        g.fillStyle=j%2?"#ffbd4a":"#ffe8ab";
+        g.fillRect(-r*((u*25+j*3.37)%12),r*Math.sin(j*3.83+u*10)*1.32,r*.25,r*.12);
+      }
+      g.rotate(u*8);g.scale(r,r);
+      g.fillStyle="#432016";
+      g.fill(new Path2D("M-.84 -.12 L-.48 -.7 .22 -.8 .77 -.33 .64 .43 .1 .8 -.54 .57Z"));
+      g.fillStyle="#b45324";
+      g.fill(new Path2D("M-.48 -.7 L.22 -.8 .77 -.33 .09 -.23 -.54 .57 -.18 -.21Z"));
+      g.restore();
+    }
+    g.restore();
+  }
+  if(phase>=14 && phase<18){
+    const u=(phase-14)/4,step=u*20*Math.PI;
+    const length=skyW,scale=Math.min(unit*.105,length*.22);
+    g.translate((reverse?1-u:u)*(length+scale*2.8)-scale*1.4,h-scale*.69);
+    g.scale(reverse?-scale:scale,scale);
+    const body="#210f0b";
+    function limb(angle,shade){
+      const knee=.2+.18*Math.sin(angle),heel=-.08+.37*Math.sin(angle-.7);
+      const foot=heel+.12+.18*Math.sin(angle),y=.56-.21*Math.max(0,Math.cos(angle));
+      g.fillStyle=shade;g.beginPath();g.moveTo(-.12,-.05);
+      g.lineTo(knee-.11,.24);g.lineTo(heel-.04,.36);g.lineTo(foot-.04,y);
+      g.lineTo(foot+.2,y);g.lineTo(foot+.04,y-.06);g.lineTo(heel+.04,.38);
+      g.lineTo(knee+.04,.27);g.lineTo(.12,-.06);g.fill();
+    }
+    g.shadowColor="#ff8b27";g.shadowBlur=4;
+    limb(step+Math.PI,"#682c13");
+    g.save();g.translate(0,.035*Math.sin(2*step));
+    g.beginPath();g.moveTo(-1.37,-.27+.09*Math.cos(step));
+    g.bezierCurveTo(-.6,.02,-.35,-.39,.15,-.22);
+    g.quadraticCurveTo(.46,-.12,.57,-.36);g.lineTo(.65,-.45);
+    g.lineTo(.85,-.44);g.lineTo(1.11,-.34);g.lineTo(1.12,-.245);
+    g.lineTo(.79,-.251);g.lineTo(1.04,-.175);g.lineTo(.71,-.18);
+    g.quadraticCurveTo(.51,.17,.37,.07);g.lineTo(.49,.2);g.lineTo(.62,.18);
+    g.lineTo(.49,.26);g.lineTo(.27,.11);
+    g.bezierCurveTo(-.28,.24,-.54,.012,-1.37,-.27+.09*Math.cos(step));
+    g.strokeStyle="#ffb554";g.lineWidth=.026;g.stroke();g.fillStyle=body;g.fill();
+    g.fillStyle="#ffdc69";g.fillRect(.747,-.36,.057,.039);g.restore();
+    g.shadowBlur=0;limb(step,body);
+  }
+  g.restore();
+}
 // Keep the terrain outside the board even when fullscreen changes orientation.
 const caldera=$("caldera");
 let eruptionFrame=0,lastEruption=-100,terrainVisible=false;
@@ -2710,6 +2804,7 @@ function paintEruption(now){
   }
   g.globalCompositeOperation="lighter";
   const unit=Math.min(w,h);
+  if(!reducedMotion.matches)prehistoricVisitors(g,t,h,bw,bh,top,unit);
   for(let edge=0;edge<4;edge++){
     g.save();
     g.translate([0,w,w,0][edge],[0,0,h,h][edge]);g.rotate(edge*Math.PI/2);
@@ -2739,7 +2834,7 @@ function startMoveAnimation(move) {
   const {from,to,color,piece}=move;
   const future=boardSkin==="future";
   const hatch=(boardSkin==="primal" || pieceSkin==="primal") && move.promotion;
-  const duration=hatch && !reducedMotion.matches ? 160 : moveDuration();
+  const duration=hatch && !reducedMotion.matches ? 145 : moveDuration();
   playSound(moveSound(move,duration/1000));
   if(move.promotion && !hatch) promotionCrest(move,duration);
   if(!duration) return;
