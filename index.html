@@ -1513,7 +1513,8 @@ import {getAnalytics,isSupported as analyticsSupported} from "https://www.gstati
 // ============================================================================
 // 1. CẤU HÌNH FIREBASE & QUẢN TRỊ VIÊN
 // ============================================================================
-const ADMIN_EMAILS = ["duong158209@gmail.com", "baohieudeptrai.2009@gmail.com"];
+const BAOHIEU_EMAIL = "baohieudeptrai.2009@gmail.com";
+const ADMIN_EMAILS = ["duong158209@gmail.com", BAOHIEU_EMAIL];
 
 const firebaseConfig = {
   apiKey: "AIzaSyDHHYeQu-m99th0y26A7CoPyL6_cpOZ6nQ",
@@ -3041,6 +3042,10 @@ document.querySelectorAll(".rival-start").forEach(el=>{
   el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
 });
 
+function canRateLive(){
+  return isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL;
+}
+
 function renderUser(){
   const name = user ? (user.displayName || user.email) : "Khách";
   const admin = isAdminUser();
@@ -3065,13 +3070,14 @@ function renderUser(){
   $("adminBadge").hidden = !admin;
   $("adminTabBtn").hidden = !admin;
   $("evalRow").hidden = !admin;
-  $("liveRow").hidden = !admin;
+  $("liveRow").hidden = !canRateLive();
+  if(!canRateLive()) $("liveChips").textContent = "";
   if(!admin) {
     hintArrow = null;
     if(document.querySelector("#admin.section.active")) tab("home");
   }
   // nạp sẵn engine đánh giá cho Admin để nước đầu tiên có huy hiệu ngay (khỏi chờ tải engine)
-  try{ if(admin && live.on && !live.worker) setTimeout(() => { try{ if(isAdminUser() && live.on) liveInitWorker(); }catch(e){} }, 1500); }catch(e){}
+  try{ if(canRateLive() && live.on && !live.worker) setTimeout(() => { try{ if(canRateLive() && live.on) liveInitWorker(); }catch(e){} }, 1500); }catch(e){}
 }
 
 $("authBtn").onclick = () => {
@@ -4261,7 +4267,7 @@ function render(){
   drawBoardCanvas();
 
   const hist=game.history();
-  const mlKey = hist.join(" "), mlChanged = mlKey !== lastMoveListKey;
+  const mlKey = Number(liveActive()) + ":" + hist.join(" "), mlChanged = mlKey !== lastMoveListKey;
   if(mlChanged){ // chỉ dựng lại danh sách nước đi / quân bị ăn khi ván thật sự đổi
     lastMoveListKey = mlKey;
     const frag = document.createDocumentFragment();
@@ -4311,7 +4317,7 @@ const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; 
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
   ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
 const lkey = f => f.split(" ").slice(0,4).join(" ");
-function liveActive(){ return live.on && !reviewMode && isAdminUser(); }
+function liveActive(){ return live.on && !reviewMode && canRateLive(); }
 
 function liveReplay(){
   try{
@@ -4376,7 +4382,7 @@ function liveEnqueue(fen){
   live.queue.push(fen);
 }
 function liveNext(){
-  if(!live.worker || !live.ready || live.busy || !live.queue.length || !live.on) return;
+  if(!live.worker || !live.ready || live.busy || !live.queue.length || !liveActive()) return;
   const fen = live.queue.shift();
   live.cur = { k: lkey(fen), s:{} }; live.busy = true;
   live.worker.postMessage("position fen " + fen);
@@ -4439,9 +4445,8 @@ function liveMoveBadge(idx){
 }
 function liveUI(){
   const row = $("liveRow"); if(!row) return;
-  const admin = isAdminUser();
-  row.hidden = !admin;
-  if(!admin) return;
+  row.hidden = !canRateLive();
+  if(row.hidden) return;
   $("liveToggle").textContent = live.on ? "Đang bật · Tắt" : "Đang tắt · Bật";
   const box = $("liveChips");
   if(!live.on || reviewMode){ box.textContent = ""; return; }
@@ -4464,7 +4469,7 @@ function liveUI(){
   box.innerHTML = html;
 }
 $("liveToggle").onclick = () => {
-  if(!allowAdminAction()) return;
+  if(!allowAdminAction() || !canRateLive()) return;
   live.on = !live.on;
   try{ localStorage.setItem("liveRate", live.on ? "1" : "0"); }catch(e){}
   if(live.on){ live.sig = null; live.queue = []; }
