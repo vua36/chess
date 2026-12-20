@@ -3375,7 +3375,7 @@ const spriteCache = {};
 function seaFinale(){
   return !reviewMode && boardSkin==="atlantis" && pieceSkin==="atlantis";
 }
-const seaWindup=.72;
+const seaWindup=1.26, breachEnd=1.51;
 function drawRoyalTrident(g,hit){
   const gold=g.createLinearGradient(-.31,-.1,.31,.05);
   ["#673316","#f5b840","#ffefac","#b86518","#ffffe0","#de922b","#673316"].forEach((c,i)=>gold.addColorStop(i/6,c));
@@ -3433,9 +3433,9 @@ function seaSound(t){
     src.start(start);src.stop(start+d);
   }
   swell(0,.85,145,2300,.48,.38);
-  swell(.44,1.15,3200,440,.31,.105);
-  for(const f of [112,117,64])swell(.64,1.31,790,165,.092,.31,f);
-  swell(1.37,.45,280,1800,.3,.24);
+  swell(.48,1.54,3200,440,.31,.14);
+  for(const f of [112,117,64])swell(.88,1.63,790,165,.092,.38,f);
+  swell(seaWindup+.65,.45,280,1800,.3,.24);
   t+=seaWindup;
   sfxHit(t+1.02,385,.52,.16,{low:79,n:1.6});
   sfxHit(t+1.04,1720,.22,.08,{low:145});
@@ -3449,9 +3449,10 @@ function seaSound(t){
 function drawAbyss(col,row,color,age){
   const g=abyss.getContext("2d");
   // Stretch the breach and wind-up, keeping the snap and impact fast.
-  const elapsed=reducedMotion.matches?4:age/1000;
-  const t=elapsed<.21?elapsed:elapsed<1.07 ? .21+(elapsed-.21)*.53/.86:
-    elapsed<.87+seaWindup ? .74+(elapsed-1.07)*.13/(seaWindup-.2):elapsed-seaWindup;
+  const elapsed=reducedMotion.matches ? seaWindup+3.2 : age/1000;
+  const snap=.87+seaWindup;
+  const t=elapsed<.21 ? elapsed : elapsed<breachEnd ? .21+(elapsed-.21)*.53/(breachEnd-.21) :
+    elapsed<snap ? .74+(elapsed-breachEnd)*.13/(snap-breachEnd) : elapsed-seaWindup;
   const ease=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
   const rise=ease(.21,.74),bite=ease(.87,1.055),sink=ease(1.14,1.68),seal=ease(1.82,2.04);
   const dir=col<4?-1:1,dx=.055*dir,dy=.04;
@@ -3497,6 +3498,19 @@ function drawAbyss(col,row,color,age){
     g.stroke();
   }
   g.restore();
+  // Two counter-rotating currents curl around the emerging head.
+  const surge=ease(.28,.62)*(1-ease(.89,1.19));
+  if(surge>0){
+    g.save();g.scale(1,.73);g.globalCompositeOperation="lighter";
+    for(let i=0;i<66;i++){
+      const u=(elapsed*.72+i*.618)%1, r=.83+(1-u)*1.26;
+      const a=i*2.4+(i%2?1:-1)*(elapsed*2.6+u*1.8);
+      g.globalAlpha=surge*Math.sin(Math.PI*u)*.74;
+      g.strokeStyle=i%4?"#329ecf":"#b3ffff";g.lineWidth=.012+.018*u;
+      g.beginPath();g.arc(0,0,r,a,a+.05+.17*u);g.stroke();
+    }
+    g.restore();
+  }
   function king(){
     // Pull the base in first, then let the near teeth occlude the crown.
     const pull=ease(.864,1.055),depth=ease(.71,1.05);
@@ -3532,6 +3546,15 @@ function drawAbyss(col,row,color,age){
     g.rotate(.28*(1-rise)-.16*bite+.49*sink-.12*wind+.075*strike);
     const frame=Math.round(12*ease(.23,.7)*(1-bite));
     g.drawImage(jaws,frame%4*420,Math.floor(frame/4)*420,420,420,-2,-2,4,4);
+    if(frame===12){
+      const flash=ease(.68,.778)*(1-ease(.804,.885));
+      g.translate(-1.01,-.045);g.globalCompositeOperation="lighter";
+      const glow=g.createRadialGradient(0,0,0,0,0,.38);
+      glow.addColorStop(0,"#fff");glow.addColorStop(.27,"#38eaff");glow.addColorStop(1,"#00baff00");
+      g.globalAlpha=flash;g.fillStyle=glow;circle(0,0,.38);
+      g.rotate(.08);g.fillStyle="#bcffff";
+      g.beginPath();g.moveTo(-.57,0);g.lineTo(0,-.023);g.lineTo(.76,0);g.lineTo(0,.023);g.fill();
+    }
     g.restore();
     g.globalAlpha=water;g.fillStyle=surf;g.fillRect(-2.6,.7,5.2,.65);
     for(let i=0;i<125;i++){
