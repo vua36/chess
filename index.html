@@ -1194,9 +1194,9 @@ body #boardStage.fullscreen #shrinkBoard{
           <button id="evalBtn">🔍 Đánh giá</button>
           <span class="notice" id="analysisText">Sẵn sàng phân tích cho Admin.</span>
         </div>
-        <!-- ĐÁNH GIÁ NƯỚC ĐI TRỰC TIẾP: CHỈ HIỆN VỚI QUẢN TRỊ VIÊN -->
+        <!-- Đánh giá tự động từng nước: admin đủ quyền và tài khoản được cấp riêng -->
         <div id="liveRow" hidden="">
-          <div class="live-top"><span class="live-title">🏅 Đánh giá nước đi (Admin)</span><button id="liveToggle" type="button">Bật</button></div>
+          <div class="live-top"><span class="live-title">🏅 Đánh giá nước đi tự động</span><button id="liveToggle" type="button">Bật</button></div>
           <div class="live-chips" id="liveChips"></div>
         </div>
         <div class="playerbar"><strong id="bottomName">Bạn</strong><span id="bottomClock">∞</span></div>
@@ -1513,6 +1513,7 @@ import {getAnalytics,isSupported as analyticsSupported} from "https://www.gstati
 // ============================================================================
 const BAOHIEU_EMAIL = "baohieudeptrai.2009@gmail.com";
 const ADMIN_EMAILS = ["duong158209@gmail.com", BAOHIEU_EMAIL];
+const LIVE_REVIEW_EMAIL = "levannghia231109@gmail.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDHHYeQu-m99th0y26A7CoPyL6_cpOZ6nQ",
@@ -3191,13 +3192,23 @@ document.querySelectorAll(".rival-start").forEach(el=>{
 });
 
 function canRateLive(){
-  return isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL;
+  if(!user || !user.email) return false;
+  const email = user.email.trim().toLowerCase();
+  return email === LIVE_REVIEW_EMAIL || (isAdminUser() && email !== BAOHIEU_EMAIL);
 }
 
 function renderUser(){
   const name = user ? (user.displayName || user.email) : "Khách";
   const admin = isAdminUser();
   const loggedIn = !!user;
+  const liveEmail = user && user.email ? user.email.trim().toLowerCase() : "";
+  if(liveEmail === LIVE_REVIEW_EMAIL){
+    if(live.sessionEmail !== LIVE_REVIEW_EMAIL){
+      live.on = true; live.sig = null; live.queue = [];
+      try{ localStorage.setItem("liveRate", "1"); }catch(e){}
+      live.sessionEmail = LIVE_REVIEW_EMAIL;
+    }
+  }else live.sessionEmail = null;
   $("startBtn").disabled = !loggedIn && mode !== "local";
   $("startBtn").title = loggedIn || mode === "local" ? "" : "Đăng nhập để chơi";
   document.querySelectorAll("[data-mode]").forEach(b => {
@@ -4486,7 +4497,7 @@ function render(){
 const LIVE_MS = 220; // trước đây 450ms/thế → đánh giá nước đi hiện nhanh gấp ~2 lần (có trần depth 15)
 const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; }catch(e){ return true; } })(),
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
-  ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
+  ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false, sessionEmail:null };
 const lkey = f => f.split(" ").slice(0,4).join(" ");
 function liveActive(){ return live.on && !reviewMode && canRateLive(); }
 
@@ -4640,7 +4651,7 @@ function liveUI(){
   box.innerHTML = html;
 }
 $("liveToggle").onclick = () => {
-  if(!allowAdminAction() || !canRateLive()) return;
+  if(!canRateLive()) return;
   live.on = !live.on;
   try{ localStorage.setItem("liveRate", live.on ? "1" : "0"); }catch(e){}
   if(live.on){ live.sig = null; live.queue = []; }
