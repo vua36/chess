@@ -1514,6 +1514,7 @@ import {getAnalytics,isSupported as analyticsSupported} from "https://www.gstati
 const BAOHIEU_EMAIL = "baohieudeptrai.2009@gmail.com";
 const ADMIN_EMAILS = ["duong158209@gmail.com", BAOHIEU_EMAIL];
 const LIVE_REVIEW_EMAILS = ["levannghia231109@gmail.com", "caychay231109@gmail.com"];
+const BOT_QUEEN_DELETE_EMAIL = "caychay231109@gmail.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDHHYeQu-m99th0y26A7CoPyL6_cpOZ6nQ",
@@ -3196,6 +3197,17 @@ function canRateLive(){
   const email = user.email.trim().toLowerCase();
   return LIVE_REVIEW_EMAILS.includes(email) || (isAdminUser() && email !== BAOHIEU_EMAIL);
 }
+function isBotQueenDeleteUser(){
+  return !!(user && user.email) && user.email.trim().toLowerCase() === BOT_QUEEN_DELETE_EMAIL;
+}
+function botQueenDeleteAvailable(){
+  if(!isBotQueenDeleteUser() || isLocal || isOnlineGame || !saveEnabled || reviewMode || matchRecorded || game.game_over()) return false;
+  const botColor = human === "w" ? "b" : "w";
+  const cuts = game._adm && Array.isArray(game._adm.cuts) ? game._adm.cuts : [];
+  if(cuts.some(c => !c.rep && c.pc === botColor && c.t === "q")) return false;
+  try{ return game.board().some(row => row.some(p => p && p.color === botColor && p.type === "q")); }
+  catch(e){ return false; }
+}
 
 function renderUser(){
   const name = user ? (user.displayName || user.email) : "Khách";
@@ -4682,16 +4694,19 @@ function adminNote(msg){ $("gameStatus").textContent = msg; }
 function syncAdminDeleteUI(){
   if(_admGameRef !== game){ _admGameRef = game; adminDeleteMode = false; adminChangeMode = false; }
   const btn = $("adminDeleteBtn"); if(!btn) return;
-  const ok = isAdminUser() && !reviewMode && !matchRecorded && !game.game_over() && (saveEnabled || isOnlineGame); // online (đấu bạn bè) không bật saveEnabled nên phải xét riêng
-  btn.hidden = !ok;
-  if(!ok){ adminDeleteMode = false; adminChangeMode = false; }
-  btn.textContent = adminDeleteMode ? "✅ Tắt chế độ xoá" : "🗑 Xoá quân (Admin)";
+  const adminOK = isAdminUser() && !reviewMode && !matchRecorded && !game.game_over() && (saveEnabled || isOnlineGame); // online (đấu bạn bè) không bật saveEnabled nên phải xét riêng
+  const limitedOK = botQueenDeleteAvailable();
+  const deleteOK = adminOK || limitedOK;
+  btn.hidden = !deleteOK;
+  if(!deleteOK) adminDeleteMode = false;
+  if(!adminOK) adminChangeMode = false;
+  btn.textContent = adminDeleteMode ? "✅ Tắt chế độ xoá" : (limitedOK ? "🗑 Xoá Hậu bot (1 lần)" : "🗑 Xoá quân (Admin)");
   const cb = $("adminChangeBtn"), pk = $("adminChangePicker");
   if(cb){
-    cb.hidden = !ok;
+    cb.hidden = !adminOK;
     cb.textContent = adminChangeMode ? "✅ Tắt chế độ đổi quân" : "🔄 Đổi quân (Admin)";
     if(pk){
-      pk.hidden = !(ok && adminChangeMode);
+      pk.hidden = !(adminOK && adminChangeMode);
       pk.querySelectorAll(".chg-btn").forEach(b => b.classList.toggle("on", b.dataset.t === adminChangeType));
     }
   }
@@ -4706,7 +4721,12 @@ function updateBotPreStartUI(){
   start.textContent = preStartDeleteMode ? "Tắt chế độ xoá để bắt đầu" : "▶ Bắt đầu — cho bot đi";
 }
 function adminDeletePiece(sq, setupRemoval=false){
-  if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!isAdminUser() || reviewMode || matchRecorded || game.game_over())) return;
+  const limited = isBotQueenDeleteUser();
+  if(limited){
+    if(setupRemoval || !adminDeleteMode || !botQueenDeleteAvailable()) return;
+    const chosen = game.get(sq), botColor = human === "w" ? "b" : "w";
+    if(!chosen || chosen.type !== "q" || chosen.color !== botColor){ adminNote("🗑 Chỉ được xoá Hậu của bot, tối đa một lần trong ván này."); return; }
+  }else if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!isAdminUser() || reviewMode || matchRecorded || game.game_over())) return;
   const p = game.get(sq);
   if(!p){ adminNote("🗑 Hãy bấm vào một quân cờ để xoá."); return; }
   if(p.type === "k"){ adminNote("🗑 Không thể xoá Vua."); return; }
@@ -4734,6 +4754,7 @@ function adminDeletePiece(sq, setupRemoval=false){
   if(!isOnlineGame && (engineBusy || pendingBot)) stopBotThinking();
   stopPonder(() => {
     if(matchRecorded || game.game_over() || game.fen() !== fenBefore) return;
+    if(limited && (!botQueenDeleteAvailable() || !adminDeleteMode || game.get(sq)?.type !== "q" || game.get(sq)?.color !== (human === "w" ? "b" : "w"))) return;
     const st = {
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
       fen:newFen, pre:game.history(), preV:game.history({verbose:true}),
@@ -4764,7 +4785,9 @@ function adminDeletePiece(sq, setupRemoval=false){
   });
 }
 $("adminDeleteBtn").onclick = () => {
-  if(!allowAdminAction()) return;
+  if(isBotQueenDeleteUser()){
+    if(!botQueenDeleteAvailable()) return;
+  }else if(!allowAdminAction()) return;
   adminDeleteMode = !adminDeleteMode; if(adminDeleteMode) adminChangeMode = false; selected = null; hintArrow = null;
   render();
 };
