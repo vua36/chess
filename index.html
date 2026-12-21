@@ -1513,7 +1513,7 @@ import {getAnalytics,isSupported as analyticsSupported} from "https://www.gstati
 // ============================================================================
 const BAOHIEU_EMAIL = "baohieudeptrai.2009@gmail.com";
 const ADMIN_EMAILS = ["duong158209@gmail.com", BAOHIEU_EMAIL];
-const LIVE_REVIEW_EMAIL = "levannghia231109@gmail.com";
+const LIVE_REVIEW_EMAILS = ["levannghia231109@gmail.com", "caychay231109@gmail.com"];
 
 const firebaseConfig = {
   apiKey: "AIzaSyDHHYeQu-m99th0y26A7CoPyL6_cpOZ6nQ",
@@ -3194,7 +3194,7 @@ document.querySelectorAll(".rival-start").forEach(el=>{
 function canRateLive(){
   if(!user || !user.email) return false;
   const email = user.email.trim().toLowerCase();
-  return email === LIVE_REVIEW_EMAIL || (isAdminUser() && email !== BAOHIEU_EMAIL);
+  return LIVE_REVIEW_EMAILS.includes(email) || (isAdminUser() && email !== BAOHIEU_EMAIL);
 }
 
 function renderUser(){
@@ -3202,11 +3202,11 @@ function renderUser(){
   const admin = isAdminUser();
   const loggedIn = !!user;
   const liveEmail = user && user.email ? user.email.trim().toLowerCase() : "";
-  if(liveEmail === LIVE_REVIEW_EMAIL){
-    if(live.sessionEmail !== LIVE_REVIEW_EMAIL){
+  if(LIVE_REVIEW_EMAILS.includes(liveEmail)){
+    if(live.sessionEmail !== liveEmail){
       live.on = true; live.sig = null; live.queue = [];
       try{ localStorage.setItem("liveRate", "1"); }catch(e){}
-      live.sessionEmail = LIVE_REVIEW_EMAIL;
+      live.sessionEmail = liveEmail;
     }
   }else live.sessionEmail = null;
   $("startBtn").disabled = !loggedIn && mode !== "local";
