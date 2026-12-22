@@ -4978,12 +4978,30 @@ function shouldStopEarly(hist, elapsedMs, budgetMs, plan){
       const scores=tail.map(h=>h.cp);
       return Math.max(...scores)-Math.min(...scores)<=swing;
     };
-    // A lone reply or mate in one is handled before search. Shorten only
-    // well-settled endings, not a fluctuating line near the draw boundary.
-    if(plan?.ending && elapsedMs>=450 && stable(5,17,8)){
-      const score=hist.at(-1).cp;
-      if(score>180 || (Math.abs(score)<=5 && stable(6,20,5)))return true;
-      if(score<=-90000 && stable(6,20,0))return true;
+    // Fast replies still need agreement across completed search depths.
+    const best=hist.at(-1);
+    if(!best)return false;
+    const candidate=plan?.legal.find(m=>uciOf(m)===best.mv);
+    const recapture=candidate?.captured && candidate.to===plan.replySquare;
+    const clearCapture=candidate?.captured && MATERIAL_VALUE[candidate.captured]>=5 &&
+      MATERIAL_VALUE[candidate.piece]<MATERIAL_VALUE[candidate.captured];
+    const obvious=recapture || clearCapture || plan?.legal.length<=2;
+    if(best.cp>90000 && stable(3,6,2))return true;
+    if(plan?.ending && best.cp<=-90000)return elapsedMs>=420 && stable(6,18,0);
+    if(plan?.defend){
+      // Don't rush a possible fortress or perpetual just because material is down.
+      if(elapsedMs>=340 && Math.abs(best.cp)<=5 && stable(5,17,5))return true;
+      if(obvious && elapsedMs>=550 && stable(6,18,10))return true;
+    }else if(best.cp>-90000){
+      if(obvious && elapsedMs>=180 && stable(4,12,18))return true;
+      // Different attackers may win the same piece. Keep Stockfish's preferred
+      // capture if the last three depths all confirm a decisive advantage.
+      if((clearCapture || recapture) && elapsedMs>=240 && best.d>=12 &&
+         hist.length>=3 && hist.slice(-3).every(h=>h.cp>=300 && h.mv.slice(2,4)===candidate.to))return true;
+      if(recapture && elapsedMs>=360 && (stable(4,14,32) || stable(3,15,12)))return true;
+      if(plan?.ending && elapsedMs>=220 && stable(4,15,10))return true;
+      if(!plan?.handicap && elapsedMs>=420 && stable(5,16,8))return true;
+      if(plan?.handicap && elapsedMs>=850 && stable(7,19,6))return true;
     }
     if(plan?.defend || plan?.handicap)
       return elapsedMs>=budgetMs*.78 && stable(5,23,10);
@@ -5014,6 +5032,7 @@ function shouldStopEarly(hist, elapsedMs, budgetMs, plan){
 function trackEarlyStop(line){
   const es = earlyStop;
   if(!es || es.sent) return;
+  if(mode==="hell" && / multipv (?!1 )/.test(line))return;
   if(line.includes("lowerbound") || line.includes("upperbound")) return;
   const dm = line.match(/ depth (\d+)/), sm = line.match(/score (cp|mate) (-?\d+)/), pm = line.match(/ pv ([a-h][1-8][a-h][1-8][qrbn]?)/);
   if(!dm || !sm || !pm) return;
@@ -5482,7 +5501,9 @@ function hellPlan(){
       if(draw){instant=move;break;}
     }
   }
-  return {ending,defend,handicap,instant,legal,behind:m.behind};
+  const last=ownMoves(game).at(-1);
+  const replySquare=last?.captured ? last.to : null;
+  return {ending,defend,handicap,instant,legal,behind:m.behind,replySquare};
 }
 
 // A stalled worker must not add a second search after the seven-second budget.
