@@ -3093,7 +3093,10 @@ async function initEngine(forceCdn){
         clearTimeout(botWatch); clearTimeout(ponderHitTimer);
         earlyStop = null;
         engineBusy = false;
-        if(!uci || uci === "(none)") return;
+        if(!uci || uci === "(none)" || uci === "0000"){
+          if(engineMode==="play" && mode==="hell" && !matchRecorded && !game.game_over() && game.turn()!==human)fallbackMove();
+          return;
+        }
 
         if(engineMode === "eval") {
           if(isAdminUser()) {
@@ -4330,8 +4333,9 @@ function startGame(){
   }
   if(!reviewMode && !matchRecorded && game.history().length) saveFinishedGame("abandoned","Bỏ dở");
   isLocal = mode === "local";
-  if(isLocal) stopBotThinking();
-  earlyStop = null; clearInterval(hellTimer); hellTimer = null; stopPonder();
+  // Discard callbacks and timers from the previous board before setup.
+  ponder.thens.length=0;
+  stopBotThinking();
   stopReviewJob(); reviewMode = false; reviewFull = null; $("reviewBar").hidden = true; $("reviewModal").hidden = true; document.body.classList.remove("reviewing");
   isOnlineGame = false;
   onlineRoomData = null;
@@ -4691,8 +4695,8 @@ function updateBotPreStartUI(){
   wrap.hidden = !botStartPending;
   wrap.style.display = botStartPending ? "grid" : "none";
   del.textContent = preStartDeleteMode ? "✅ Xong xoá quân — tắt chế độ" : "🗑 Chọn quân bot để xoá";
-  start.disabled = preStartDeleteMode;
-  start.textContent = preStartDeleteMode ? "Tắt chế độ xoá để bắt đầu" : "▶ Bắt đầu — cho bot đi";
+  start.disabled = false;
+  start.textContent = "▶ Bắt đầu — cho bot đi";
 }
 function adminDeletePiece(sq, setupRemoval=false){
   if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!isAdminUser() || reviewMode || matchRecorded || game.game_over())) return;
@@ -4721,7 +4725,8 @@ function adminDeletePiece(sq, setupRemoval=false){
   const prev = game._adm;
   // Đấu bot: nếu bot đang nghĩ thì dừng, xoá xong cho bot nghĩ lại ở thế mới
   if(!isOnlineGame && (engineBusy || pendingBot)) stopBotThinking();
-  stopPonder(() => {
+  const preparing=botStartPending;
+  const applyRemoval=()=>{
     if(matchRecorded || game.game_over() || game.fen() !== fenBefore) return;
     const st = {
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
@@ -4750,7 +4755,10 @@ function adminDeletePiece(sq, setupRemoval=false){
       if(game.turn() !== human) setTimeout(() => { if(!botStartPending && !game.game_over() && !matchRecorded && game.turn() !== human && !engineBusy) botMove(); }, 900); // chờ bestmove cũ trôi qua
       else setTimeout(startPonder, 40);
     }
-  });
+  };
+  // Setup edits must be sequential, even when an old search is still stopping.
+  if(preparing) applyRemoval();
+  else stopPonder(applyRemoval);
 }
 $("adminDeleteBtn").onclick = () => {
   if(!allowAdminAction()) return;
@@ -4764,13 +4772,25 @@ $("preStartDeleteBtn").onclick = () => {
   render();
 };
 $("botStartBtn").onclick = () => {
-  if(!botStartPending || preStartDeleteMode) return;
-  botStartPending = false; preStartDeleteMode = false;
+  if(!botStartPending || game.game_over() || matchRecorded) return;
+  botStartPending=false;preStartDeleteMode=false;adminDeleteMode=false;
+  adminChangeMode=false;selected=null;
   updateBotPreStartUI();
   startClock();
   render();
-  if(!engineReady || !engine){ pendingBot = true; return; } // engine đang nạp lại → chờ readyok rồi bot mới đi
-  setTimeout(() => { if(!isOnlineGame && !game.game_over() && game.turn() !== human) botMove(); }, 80);
+  const owner=game,deadline=performance.now()+HELL_MAX_THINK_MS-100;
+  function openTurn(){
+    if(game!==owner || botStartPending || isOnlineGame || reviewMode || matchRecorded ||
+       game.game_over() || game.turn()===human || engineBusy)return;
+    if((!engineReady || !engine) && performance.now()<deadline-1800){
+      $("gameStatus").textContent="Đang tải máy cờ cho thế chấp quân…";
+      setTimeout(openTurn,100);
+      return;
+    }
+    // botMove uses the local fallback if the worker never became ready.
+    botMove(deadline);
+  }
+  openTurn();
 };
 
 // ============================================================================
@@ -5523,7 +5543,7 @@ function armHellDeadline(deadline,plan){
 }
 
 function botMove(deadline=performance.now()+HELL_MAX_THINK_MS-60){
-  if(isLocal || isOnlineGame || game.game_over() || game.turn()===human || engineBusy) return;
+  if(botStartPending || isLocal || isOnlineGame || game.game_over() || game.turn()===human || engineBusy) return;
   if(ponderHitMove()) return;                                                  // đoán trúng nước người chơi → đi ngay / nghĩ nốt
   if(ponder.on || ponder.stopping){ stopPonder(() => botMove(deadline)); return; } // dừng nghĩ nền rồi mới đi
   { const lm = game.history({verbose:true}).slice(-1)[0];
