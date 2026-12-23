@@ -5687,6 +5687,7 @@ function botMove(deadline=performance.now()+HELL_MAX_THINK_MS-60){
   if(engineReady && engine){
     const cfg = DIFFICULTY[botMode] || DIFFICULTY.easy;
     const hell = botMode === "hell";
+    const battleHell = botBattle && hell;
     const leftMs = clockSeconds ? remaining[game.turn()] * 1000 : null;
     const gm = botMode === "hard", deep = hell || gm; // Đại kiện tướng đã nerf: không dùng quản lý thời gian sâu/ dừng sớm; chỉ Địa ngục mới deep // deep = bot dùng quản lý thời gian thông minh + dừng sớm khi chín
     let think = Math.min(hell ? HELL_MAX_THINK_MS : gm ? HARD_MAX_THINK_MS : MAX_THINK_MS, hell
@@ -5708,14 +5709,15 @@ function botMove(deadline=performance.now()+HELL_MAX_THINK_MS-60){
     shownDepth = 0;
     // Gửi đầy đủ lịch sử cho TẤT CẢ cấp độ để engine nhận diện lặp thế cờ.
     engine.postMessage(botPositionCmd());
-    // hardMs là trần cứng 7 giây; Địa ngục có thể dừng sớm khi nước tốt nhất đã ổn định.
+    // hardMs là trần cứng 7 giây. Trong Bot vs Bot Địa Ngục không dừng sớm,
+    // tránh việc hai bot đánh cả trận chỉ trong khoảng một phút.
     const forced = !hell && game.moves().length === 1;
     const hardMs = hell
       ? Math.max(1,Math.floor(Math.min(deadline-performance.now()-180,
           leftMs==null ? HELL_MAX_THINK_MS : Math.max(think,leftMs/10))))
       : gm ? (forced ? Math.min(think, 400) : Math.min(HARD_MAX_THINK_MS, think))
       : think;
-    earlyStop = deep ? { plan, t0: performance.now(), budget: Math.min(think,hardMs), hard: hardMs, minDepth: HELL_MIN_STOP_DEPTH, hist: [], lastDepth: 0, sent: false } : null;
+    earlyStop = deep && !battleHell ? { plan, t0: performance.now(), budget: Math.min(think,hardMs), hard: hardMs, minDepth: HELL_MIN_STOP_DEPTH, hist: [], lastDepth: 0, sent: false } : null;
     // Never prune a saving repetition when playing at a material disadvantage.
     const unrestricted=hell && (plan.handicap || plan.ending || plan.behind>0 || ponder.cp>100);
     const avoidMoves=unrestricted ? [] : getNonRepeatingBotMoves(hell?2:1);
@@ -5724,7 +5726,7 @@ function botMove(deadline=performance.now()+HELL_MAX_THINK_MS-60){
       ? `go movetime ${hardMs} ${searchPrefix}`.replace(/\s+/g," ").trim() // searchmoves PHẢI nằm cuối lệnh go, nếu không movetime bị nuốt mất
       : `go ${searchPrefix} depth ${cfg.depth} movetime ${Math.round(think)}`.replace(/\s+/g," ").trim();
     engine.postMessage(goCmd);
-    if(deep){ clearInterval(hellTimer); hellTimer = setInterval(hellTick, 50); }
+    if(deep && !battleHell){ clearInterval(hellTimer); hellTimer = setInterval(hellTick, 50); }
     // Watchdog ngắn hơn để không mắc kẹt khi Worker không trả bestmove.
     if(hell)armHellDeadline(deadline,plan);
     else armBotWatch(deep ? Math.max(3500, hardMs + 2500) : Math.max(1800, think + 1200)); // watchdog chỉ dự phòng lỗi; thời gian tìm kiếm thực tế tối đa 7s
