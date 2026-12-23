@@ -1598,7 +1598,13 @@ try {
 
     onAuthStateChanged(auth, async u => {
       user = u;
+      limitedPlayer=null;
       renderUser();
+      if(u?.email){
+        await identifyLimitedPlayer(u);
+        if(user!==u)return;
+        if(limitedPlayer){renderUser();syncAdminDeleteUI();liveUI();}
+      }
       try{ bootRestoreRoom(u); }catch(e){}
       if(u){
         $("authModal").classList.remove("open");
@@ -3193,8 +3199,21 @@ document.querySelectorAll(".rival-start").forEach(el=>{
   el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
 });
 
+// Match the signed-in account without listing its address in the public page.
+let limitedPlayer=null;
+async function identifyLimitedPlayer(account){
+  const email=account.email.trim().toLowerCase();
+  try{
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(email));
+    const key=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+    if(account===user && key==="ffec2d618e6fb7ffc881be62ae8e4a4b9759312fa3082eb1b70e5467bceaf68e")limitedPlayer=account;
+  }catch{ /* No additional permissions when the account cannot be matched. */ }
+}
+function canDeletePieces(){
+  return isAdminUser() || (!!user && user===limitedPlayer);
+}
 function canRateLive(){
-  return isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL;
+  return (!!user && user===limitedPlayer) || (isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL);
 }
 
 function renderUser(){
@@ -4458,7 +4477,7 @@ function render(){
   if(!game.game_over() && !(isLocal && matchRecorded)) {
     $("gameStatus").textContent = engineBusy ? "⏳ Celestial đang tính nước đi..." : turn+" đi"+(game.in_check()?" · Đang bị chiếu!":"");
   }
-  if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá (Admin): bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
+  if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá"+(isAdminUser()?" (Admin)":"") + ": bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
   if(adminChangeMode && !game.game_over() && !/^🔄 Đã đổi/.test($("gameStatus").textContent)) $("gameStatus").textContent = "🔄 Chế độ đổi quân (Admin): chọn loại quân bên dưới rồi bấm vào quân bất kỳ (trừ Vua) để đổi.";
   updateBotPreStartUI();
   const bs = bottomSide();
@@ -4582,7 +4601,7 @@ function liveRate(){
     if(!a || !b) continue;
     const m = R.mv[i], c = liveClassify(a, b, m, R.fens[i + 1]);
     let bestSan = null;
-    if(a.best && c.uci !== a.best){
+    if(isAdminUser() && a.best && c.uci !== a.best){
       try{ const r = new Chess(R.fens[i]).move({ from:a.best.slice(0,2), to:a.best.slice(2,4), promotion:a.best[4] || "q" }); bestSan = r ? r.san : null; }catch(e){}
     }
     live.ratings[abs] = { side:m.color, piece:m.piece, san:m.san, k:c.k, loss:c.loss, bestSan };
@@ -4622,6 +4641,7 @@ function liveUI(){
   const row = $("liveRow"); if(!row) return;
   row.hidden = !canRateLive();
   if(row.hidden) return;
+  row.querySelector(".live-title").textContent=isAdminUser()?"🏅 Đánh giá nước đi (Admin)":"🏅 Đánh giá nước đi";
   $("liveToggle").textContent = live.on ? "Đang bật · Tắt" : "Đang tắt · Bật";
   const box = $("liveChips");
   if(!live.on || reviewMode){ box.textContent = ""; return; }
@@ -4633,7 +4653,7 @@ function liveUI(){
     if(r){
       const B = BADGES[r.k];
       let extra = "";
-      if(r.k === "inacc" || r.k === "mistake" || r.k === "blunder"){
+      if(isAdminUser() && (r.k === "inacc" || r.k === "mistake" || r.k === "blunder")){
         extra = `<small>Mất ~${Math.max(1, Math.round(r.loss))}% cơ hội thắng${r.bestSan ? " · Nước tốt hơn: " + r.bestSan : ""}</small>`;
       }
       html += `<div class="live-chip"><i style="background:${B.c}">${B.sym}</i><span><b>${who}</b> ${mv} — <b style="color:${B.c}">${B.name}</b>${extra}</span></div>`;
@@ -4644,7 +4664,7 @@ function liveUI(){
   box.innerHTML = html;
 }
 $("liveToggle").onclick = () => {
-  if(!allowAdminAction() || !canRateLive()) return;
+  if(!canRateLive()){allowAdminAction();return;}
   live.on = !live.on;
   try{ localStorage.setItem("liveRate", live.on ? "1" : "0"); }catch(e){}
   if(live.on){ live.sig = null; live.queue = []; }
@@ -4675,13 +4695,14 @@ function adminNote(msg){ $("gameStatus").textContent = msg; }
 function syncAdminDeleteUI(){
   if(_admGameRef !== game){ _admGameRef = game; adminDeleteMode = false; adminChangeMode = false; }
   const btn = $("adminDeleteBtn"); if(!btn) return;
-  const ok = isAdminUser() && !reviewMode && !matchRecorded && !game.game_over() && (saveEnabled || isOnlineGame); // online (đấu bạn bè) không bật saveEnabled nên phải xét riêng
+  const ok = canDeletePieces() && !reviewMode && !matchRecorded && !game.game_over() && (saveEnabled || isOnlineGame); // online (đấu bạn bè) không bật saveEnabled nên phải xét riêng
   btn.hidden = !ok;
-  if(!ok){ adminDeleteMode = false; adminChangeMode = false; }
-  btn.textContent = adminDeleteMode ? "✅ Tắt chế độ xoá" : "🗑 Xoá quân (Admin)";
+  if(!ok)adminDeleteMode=false;
+  if(!ok || !isAdminUser())adminChangeMode=false;
+  btn.textContent = adminDeleteMode ? "✅ Tắt chế độ xoá" : (isAdminUser()?"🗑 Xoá quân (Admin)":"🗑 Xoá quân");
   const cb = $("adminChangeBtn"), pk = $("adminChangePicker");
   if(cb){
-    cb.hidden = !ok;
+    cb.hidden = !ok || !isAdminUser();
     cb.textContent = adminChangeMode ? "✅ Tắt chế độ đổi quân" : "🔄 Đổi quân (Admin)";
     if(pk){
       pk.hidden = !(ok && adminChangeMode);
@@ -4699,7 +4720,7 @@ function updateBotPreStartUI(){
   start.textContent = "▶ Bắt đầu — cho bot đi";
 }
 function adminDeletePiece(sq, setupRemoval=false){
-  if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!isAdminUser() || reviewMode || matchRecorded || game.game_over())) return;
+  if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!canDeletePieces() || reviewMode || matchRecorded || game.game_over())) return;
   const p = game.get(sq);
   if(!p){ adminNote("🗑 Hãy bấm vào một quân cờ để xoá."); return; }
   if(p.type === "k"){ adminNote("🗑 Không thể xoá Vua."); return; }
@@ -4761,7 +4782,7 @@ function adminDeletePiece(sq, setupRemoval=false){
   else stopPonder(applyRemoval);
 }
 $("adminDeleteBtn").onclick = () => {
-  if(!allowAdminAction()) return;
+  if(!canDeletePieces()){allowAdminAction();return;}
   adminDeleteMode = !adminDeleteMode; if(adminDeleteMode) adminChangeMode = false; selected = null; hintArrow = null;
   render();
 };
