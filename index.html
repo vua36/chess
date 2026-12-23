@@ -3262,6 +3262,8 @@ function canDeletePieces(){
   return isAdminUser() || (hasLimitedHandicap() && !!handicapChoices());
 }
 function canRateLive(){
+  // Bot vs Bot là chế độ công khai: khách, người chơi và Admin đều được xem đánh giá trực tiếp.
+  if(botBattle) return true;
   return (!!user && user===limitedPlayer) || (isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL);
 }
 
@@ -4583,7 +4585,7 @@ const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; 
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
   ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
 const lkey = f => f.split(" ").slice(0,4).join(" ");
-function liveActive(){ return live.on && !reviewMode && canRateLive(); }
+function liveActive(){ return (botBattle || live.on) && !reviewMode && canRateLive(); }
 
 function liveReplay(){
   try{
@@ -4714,9 +4716,9 @@ function liveUI(){
   row.hidden = !canRateLive();
   if(row.hidden) return;
   row.querySelector(".live-title").textContent=isAdminUser()?"🏅 Đánh giá nước đi (Admin)":"🏅 Đánh giá nước đi";
-  $("liveToggle").textContent = live.on ? "Đang bật · Tắt" : "Đang tắt · Bật";
+  $("liveToggle").textContent = botBattle ? "Đang bật · Bot vs Bot" : (live.on ? "Đang bật · Tắt" : "Đang tắt · Bật");
   const box = $("liveChips");
-  if(!live.on || reviewMode){ box.textContent = ""; return; }
+  if((!live.on && !botBattle) || reviewMode){ box.textContent = ""; return; }
   const hv = game.history({verbose:true}), n = hv.length, off = game._adm ? game._adm.pre.length : 0;
   let html = "";
   for(let p = n - 1; p >= Math.max(0, n - 2, off); p--){
