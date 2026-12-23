@@ -1603,7 +1603,7 @@ try {
       if(u?.email){
         await identifyLimitedPlayer(u);
         if(user!==u)return;
-        if(limitedPlayer){renderUser();syncAdminDeleteUI();liveUI();}
+        if(limitedPlayer){renderUser();syncAdminDeleteUI();updateBotPreStartUI();liveUI();}
       }
       try{ bootRestoreRoom(u); }catch(e){}
       if(u){
@@ -3209,8 +3209,21 @@ async function identifyLimitedPlayer(account){
     if(account===user && key==="ffec2d618e6fb7ffc881be62ae8e4a4b9759312fa3082eb1b70e5467bceaf68e")limitedPlayer=account;
   }catch{ /* No additional permissions when the account cannot be matched. */ }
 }
+function hasLimitedHandicap(){
+  return !!user && user===limitedPlayer;
+}
+// Both setup and in-game removals share the cuts persisted with this game.
+function handicapChoices(){
+  if(isLocal || isOnlineGame || !saveEnabled)return "";
+  const cuts=game._adm?.cuts || [];
+  if(!cuts.length)return "qr";
+  return cuts.length===1 && cuts[0].t==="r" && !cuts[0].rep ? "r" : "";
+}
+function handicapAllows(piece){
+  return piece.color!==human && handicapChoices().includes(piece.type);
+}
 function canDeletePieces(){
-  return isAdminUser() || (!!user && user===limitedPlayer);
+  return isAdminUser() || (hasLimitedHandicap() && !!handicapChoices());
 }
 function canRateLive(){
   return (!!user && user===limitedPlayer) || (isAdminUser() && user.email.trim().toLowerCase() !== BAOHIEU_EMAIL);
@@ -4206,7 +4219,7 @@ function drawBoardCanvas() {
         ctx.restore();
       }
 
-      if (adminDeleteMode && piece && piece.type !== "k") {
+      if (adminDeleteMode && piece && piece.type !== "k" && (!hasLimitedHandicap() || handicapAllows(piece))) {
         ctx.save();
         ctx.fillStyle = "rgba(231, 76, 60, 0.22)"; ctx.fillRect(x, y, sqSize, sqSize);
         ctx.strokeStyle = "rgba(231, 76, 60, 0.95)"; ctx.lineWidth = Math.max(2, sqSize * 0.05);
@@ -4480,6 +4493,8 @@ function render(){
   if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá"+(isAdminUser()?" (Admin)":"") + ": bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
   if(adminChangeMode && !game.game_over() && !/^🔄 Đã đổi/.test($("gameStatus").textContent)) $("gameStatus").textContent = "🔄 Chế độ đổi quân (Admin): chọn loại quân bên dưới rồi bấm vào quân bất kỳ (trừ Vua) để đổi.";
   updateBotPreStartUI();
+  if(hasLimitedHandicap() && (adminDeleteMode || preStartDeleteMode))
+    adminNote(handicapChoices()==="r" ? "Chỉ còn được xoá thêm 1 Xe của bot." : "Chọn Hậu hoặc tối đa 2 Xe của bot.");
   const bs = bottomSide();
   if(isLocal){
     $("topName").textContent = bs === "w" ? "⚫ Người chơi Đen" : "⚪ Người chơi Trắng";
@@ -4715,6 +4730,8 @@ function updateBotPreStartUI(){
   if(!wrap || !del || !start) return;
   wrap.hidden = !botStartPending;
   wrap.style.display = botStartPending ? "grid" : "none";
+  del.hidden=hasLimitedHandicap() && !handicapChoices();
+  if(del.hidden)preStartDeleteMode=false;
   del.textContent = preStartDeleteMode ? "✅ Xong xoá quân — tắt chế độ" : "🗑 Chọn quân bot để xoá";
   start.disabled = false;
   start.textContent = "▶ Bắt đầu — cho bot đi";
@@ -4725,6 +4742,10 @@ function adminDeletePiece(sq, setupRemoval=false){
   if(!p){ adminNote("🗑 Hãy bấm vào một quân cờ để xoá."); return; }
   if(p.type === "k"){ adminNote("🗑 Không thể xoá Vua."); return; }
   if(setupRemoval && p.color === human){ adminNote("🗑 Chỉ có thể xoá quân của bot trong bước chuẩn bị."); return; }
+  if(hasLimitedHandicap() && !handicapAllows(p)){
+    adminNote(handicapChoices()==="r" ? "Chỉ còn được xoá thêm 1 Xe của bot." : "Chỉ được xoá Hậu hoặc tối đa 2 Xe của bot.");
+    return;
+  }
   const mover = game.turn(), fenBefore = game.fen();
   // Dựng FEN mới: bỏ quân, sửa quyền nhập thành / bắt tốt qua đường / bộ đếm 50 nước
   let parts;
@@ -4746,8 +4767,9 @@ function adminDeletePiece(sq, setupRemoval=false){
   const prev = game._adm;
   // Đấu bot: nếu bot đang nghĩ thì dừng, xoá xong cho bot nghĩ lại ở thế mới
   if(!isOnlineGame && (engineBusy || pendingBot)) stopBotThinking();
-  const preparing=botStartPending;
+  const preparing=botStartPending, owner=game,actor=user;
   const applyRemoval=()=>{
+    if(game!==owner || actor!==user || (hasLimitedHandicap() && !handicapAllows(p)))return;
     if(matchRecorded || game.game_over() || game.fen() !== fenBefore) return;
     const st = {
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
@@ -4787,7 +4809,7 @@ $("adminDeleteBtn").onclick = () => {
   render();
 };
 $("preStartDeleteBtn").onclick = () => {
-  if(!botStartPending) return;
+  if(!botStartPending || (hasLimitedHandicap() && !handicapChoices()))return;
   preStartDeleteMode = !preStartDeleteMode; selected = null; hintArrow = null;
   adminNote(preStartDeleteMode ? "🗑 Chọn các quân của bot (quân Trắng) muốn bỏ. Không thể xoá Vua." : "Đã kết thúc chỉnh sửa quân. Bấm Bắt đầu để bot đi.");
   render();
