@@ -4549,6 +4549,13 @@ function render(){
   if(!game.game_over() && !(isLocal && matchRecorded) && !(botBattle && botStartPending)) {
     $("gameStatus").textContent = engineBusy ? `⏳ ${botBattle ? botBattleName(game.turn()) : "Celestial"} đang tính nước đi...` : (botBattle ? botBattleName(game.turn())+" đi" : turn+" đi")+(game.in_check()?" · Đang bị chiếu!":"");
   }
+  if(botBattle && !botStartPending && hist.length && liveActive()){
+    const lastPlayed = game.history({verbose:true}).at(-1), lastRating = liveBadgeForLast();
+    if(lastPlayed){
+      const ratingText = lastRating ? (BADGES[lastRating.k]?.name || "Đã đánh giá") : "⏳ Đang đánh giá";
+      $("gameStatus").textContent = `✨ Nước vừa đi: ${lastPlayed.san} · ${ratingText} · ${lastPlayed.color === "w" ? "Bot Trắng" : "Bot Đen"}`;
+    }
+  }
   if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá"+(isAdminUser()?" (Admin)":"") + ": bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
   if(adminChangeMode && !game.game_over() && !/^🔄 Đã đổi/.test($("gameStatus").textContent)) $("gameStatus").textContent = "🔄 Chế độ đổi quân (Admin): chọn loại quân bên dưới rồi bấm vào quân bất kỳ (trừ Vua) để đổi.";
   updateBotPreStartUI();
