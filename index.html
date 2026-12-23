@@ -4580,7 +4580,9 @@ function render(){
 // ============================================================================
 // Dùng một engine PHỤ riêng (worker thứ 2) nên không làm gián đoạn bot đang tính hay nghĩ-ké.
 // Mỗi nước (của cả hai bên) được so với nước tốt nhất của engine ở thế trước đó, theo xác suất thắng - cùng thang điểm với "Xem lại trận".
-const LIVE_MS = 220; // trước đây 450ms/thế → đánh giá nước đi hiện nhanh gấp ~2 lần (có trần depth 15)
+const LIVE_MS = 220; // ngân sách mặc định cho các chế độ thường
+const LIVE_BATTLE_MS = 900; // Bot vs Bot: đánh giá sâu hơn để nhãn nước đi đáng tin hơn
+const LIVE_BATTLE_DEPTH = 18;
 const live = { on: (()=>{ try{ return localStorage.getItem("liveRate") !== "0"; }catch(e){ return true; } })(),
   worker:null, kind:null, ready:false, initing:false, busy:false, queue:[], cur:null, cache:new Map(),
   ratings:[], hist:"", adm:"", sig:null, minIdx:0, retried:false };
@@ -4626,7 +4628,7 @@ function liveMsg(line){
   const w = live.worker; if(!w) return;
   if(line === "uciok"){
     w.postMessage("setoption name Hash value 32"); if(live.kind === "sf19") w.postMessage("setoption name Threads value 1"); /* Stockfish 10: đặt Threads=1 làm engine không trả readyok */
-    w.postMessage("setoption name MultiPV value 2");
+    w.postMessage(`setoption name MultiPV value ${botBattle ? 3 : 2}`);
     if(live.kind === "sf19") w.postMessage("setoption name UCI_LimitStrength value false");
     w.postMessage("setoption name Skill Level value 20"); w.postMessage("isready");
   }else if(line === "readyok"){ live.ready = true; liveNext(); }
@@ -4654,7 +4656,10 @@ function liveNext(){
   const fen = live.queue.shift();
   live.cur = { k: lkey(fen), s:{} }; live.busy = true;
   live.worker.postMessage("position fen " + fen);
-  live.worker.postMessage("go depth 15 movetime " + LIVE_MS);
+  const evalMs = botBattle ? LIVE_BATTLE_MS : LIVE_MS;
+  const evalDepth = botBattle ? LIVE_BATTLE_DEPTH : 15;
+  live.worker.postMessage(`setoption name MultiPV value ${botBattle ? 3 : 2}`);
+  live.worker.postMessage(`go depth ${evalDepth} movetime ${evalMs}`);
 }
 function liveClassify(a, b, m, fenAfter){
   const wB = winPct(a.s1), wA = winPct(-b.s1), loss = Math.max(0, wB - wA);
