@@ -1103,7 +1103,7 @@ body #boardStage.fullscreen #shrinkBoard{
       <label><span>Thời gian mỗi bên</span><select id="botBattleTime"><option value="0">Không giới hạn</option><option value="300">5 phút</option><option value="600">10 phút</option><option value="900">15 phút</option></select></label>
     </div>
     <div class="bot-battle-preview"><div><strong id="botBattlePreviewWhite">⚪ Tân Binh</strong><small>Bot Trắng</small></div><span>VS</span><div><strong id="botBattlePreviewBlack">⚫ Đại Kiện Tướng</strong><small>Bot Đen</small></div></div>
-    <button id="botBattleStart" class="primary" style="width:100%;margin-top:18px">▶ Bắt đầu trận Bot vs Bot</button>
+    <button id="botBattleStart" class="primary" style="width:100%;margin-top:18px">✅ OK – Xác nhận cấu hình</button>
   </div></div>
 </section>
 <section id="game" class="section">
@@ -4400,14 +4400,14 @@ function startBotBattle(){
   roomId=null; onlineRoomData=null; matchRecorded=false; resignedColor=null; liveSfxSeen.clear(); hideEloResult();
   game=new Chess();
   if(botBattleFirst==="b"){ const f=game.fen().split(" "); f[1]="b"; game=new Chess(f.join(" ")); }
-  positionHistory=new Map(); checkCustomRepetition(); selected=null; hintArrow=null; botStartPending=false; preStartDeleteMode=false; flipped=false; saveEnabled=true; clearRoomKey();
+  positionHistory=new Map(); checkCustomRepetition(); selected=null; hintArrow=null; botStartPending=true; preStartDeleteMode=false; flipped=false; saveEnabled=true; clearRoomKey();
   clockSeconds=Number($("botBattleTime").value); remaining={w:clockSeconds,b:clockSeconds};
   $("gameTitle").textContent=`Bot vs Bot · ${BOT_DISPLAY_NAMES[botBattleWhite]} vs ${BOT_DISPLAY_NAMES[botBattleBlack]}`;
   $("topName").textContent=botBattleName("b"); $("bottomName").textContent=botBattleName("w"); $("resignBtn").hidden=true; $("forceBotBtn").hidden=!isAdminUser();
   document.body.classList.toggle("hell",botBattleWhite==="hell"||botBattleBlack==="hell");
   if(engineReady && engine){ engine.postMessage("ucinewgame"); applyBotStrength(DIFFICULTY[botBattleMode()]||DIFFICULTY.easy); engine.postMessage(`setoption name Contempt value ${botBattleMode()==="hell"?HELL_CONTEMPT:24}`); }
-  tab("game"); render(); startClock(); playSound("start");
-  setTimeout(()=>{ if(botBattle && !game.game_over() && !matchRecorded && !engineBusy) botMove(); },250); saveGame();
+  tab("game"); render(); playSound("start");
+  saveGame();
 }
 
 function startGame(){
@@ -4542,7 +4542,8 @@ function render(){
 
   const turn=game.turn()==="w"?"Trắng":"Đen";
   if(botBattle){ $("topName").textContent=botBattleName("b"); $("bottomName").textContent=botBattleName("w"); }
-  if(!game.game_over() && !(isLocal && matchRecorded)) {
+  if(botBattle && botStartPending && !game.game_over()) $("gameStatus").textContent="⏸ Đã xác nhận cấu hình. Nhấn ‘Bắt đầu trận Bot vs Bot’ để hai bot thi đấu.";
+  if(!game.game_over() && !(isLocal && matchRecorded) && !(botBattle && botStartPending)) {
     $("gameStatus").textContent = engineBusy ? `⏳ ${botBattle ? botBattleName(game.turn()) : "Celestial"} đang tính nước đi...` : (botBattle ? botBattleName(game.turn())+" đi" : turn+" đi")+(game.in_check()?" · Đang bị chiếu!":"");
   }
   if(adminDeleteMode && !game.game_over()) $("gameStatus").textContent = "🗑 Chế độ xoá"+(isAdminUser()?" (Admin)":"") + ": bấm vào quân bất kỳ (trừ Vua) để xoá — bên đối diện được tính là đã ăn quân đó.";
@@ -4560,8 +4561,8 @@ function render(){
   $("autoFlipBtn").textContent = `🔄 Tự xoay bàn: ${autoFlip ? "Bật" : "Tắt"}`;
   $("drawBtn").hidden = !(isLocal && !matchRecorded && !game.game_over() && !reviewMode);
   const over = game.game_over() || reviewMode, topSide = bs === "w" ? "b" : "w";
-  $("topName").classList.toggle("thinking", !over && game.turn() === topSide);
-  $("bottomName").classList.toggle("thinking", !over && game.turn() === bs);
+  $("topName").classList.toggle("thinking", !over && !botStartPending && game.turn() === topSide);
+  $("bottomName").classList.toggle("thinking", !over && !botStartPending && game.turn() === bs);
   $("reviewBtn").hidden = !((game.game_over() || matchRecorded) && !reviewMode && hist.length > 0); // matchRecorded: ván kết thúc do lặp thế/hết giờ/đầu hàng (chess.js không tính là game_over)
   const canUndo = undoAllowed(hist.length);
   $("undoBtn").disabled = !canUndo;
@@ -4785,11 +4786,11 @@ function updateBotPreStartUI(){
   if(!wrap || !del || !start) return;
   wrap.hidden = !botStartPending;
   wrap.style.display = botStartPending ? "grid" : "none";
-  del.hidden=hasLimitedHandicap() && !handicapChoices();
+  del.hidden=botBattle || (hasLimitedHandicap() && !handicapChoices());
   if(del.hidden)preStartDeleteMode=false;
   del.textContent = preStartDeleteMode ? "✅ Xong xoá quân — tắt chế độ" : "🗑 Chọn quân bot để xoá";
   start.disabled = false;
-  start.textContent = "▶ Bắt đầu — cho bot đi";
+  start.textContent = botBattle ? "▶ Bắt đầu trận Bot vs Bot" : "▶ Bắt đầu — cho bot đi";
 }
 function adminDeletePiece(sq, setupRemoval=false){
   if(setupRemoval ? (!botStartPending || reviewMode || matchRecorded || game.game_over()) : (!canDeletePieces() || reviewMode || matchRecorded || game.game_over())) return;
@@ -5657,7 +5658,7 @@ function botMove(deadline=performance.now()+HELL_MAX_THINK_MS-60){
       return;
     }
   }
-  const bk = game._adm ? null : bookMove(); // thế cờ đã chỉnh quân: bắt buộc engine tính từ FEN mới, không dùng khai cuộc mặc định
+  const bk = game._adm || (botBattle && botMode === "hell") ? null : bookMove(); // Bot vs Bot Địa Ngục phải chạy tìm kiếm thật, không đi opening book ngay
   if(bk){
     engineBusy = true; render();
     const fen0 = game.fen();
